@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import clsx from "clsx";
-import { ArrowDown, X } from "lucide-react";
+import { ArrowDown, Minus, X } from "lucide-react";
 import { useTrainStore } from "@/store/trainStore";
 import { Spinner } from "@heroui/react";
 import { useJourneyStore } from "@/store/journeyStore";
@@ -18,6 +18,8 @@ export default function MatrixBox() {
   const trainData = useMatrixStore((state) => state.trainData);
   const ticketFound = useMatrixStore((state) => state.ticketFound);
   const matrixProgress = useMatrixStore((state) => state.matrixProgress);
+  const notOnSaleCells = useMatrixStore((state) => state.notOnSaleCells);
+  const notOnSaleOpensOn = useMatrixStore((state) => state.notOnSaleOpensOn);
 
   useEffect(() => {
     if (!isEmpty(routeList)) {
@@ -40,7 +42,7 @@ export default function MatrixBox() {
             </p>
           )}
         </div>
-      ) : trainData.length > 0 && ticketFound ? (
+      ) : trainData.length > 0 && (ticketFound || notOnSaleCells.length > 0) ? (
         <div className="overflow-x-auto max-h-[75vh] dark:bg-zinc-900 rounded shadow border dark:border-zinc-700">
           <table className="min-w-full table-auto border-collapse dark:bg-zinc-900">
             <thead>
@@ -126,7 +128,20 @@ export default function MatrixBox() {
                         })
                       ) : (
                         <div className="flex items-center justify-center dark:bg-zinc-900 text-gray-400 dark:text-zinc-500 h-16">
-                          <X size={20} />
+                          {notOnSaleCells.includes(`${i}-${j}`) ? (
+                            <div
+                              className="grid justify-items-center text-center text-[10px] leading-tight"
+                              title="Boards after midnight, so it needs the next day's date, which isn't open for booking yet. Not sold out."
+                            >
+                              <Minus size={16} />
+                              Not on sale yet
+                              <span className="font-bold">
+                                Opens {notOnSaleOpensOn}
+                              </span>
+                            </div>
+                          ) : (
+                            <X size={20} />
+                          )}
                         </div>
                       )}
                     </td>

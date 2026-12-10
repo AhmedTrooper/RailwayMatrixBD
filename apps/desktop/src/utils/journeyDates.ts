@@ -30,6 +30,15 @@ export const shiftedDate = (iso: string, days: number) => {
   return `${String(d.getUTCDate()).padStart(2, "0")}-${MONTHS[d.getUTCMonth()]}-${d.getUTCFullYear()}`;
 };
 
+// How many days ahead tickets can be booked (counted from today in Bangladesh). Not confirmed against the eticket site.
+export const BOOKING_WINDOW_DAYS = 10;
+
+/** True if picked date + `days` is further ahead than tickets can be booked. */
+export const isBeyondBookingWindow = (iso: string, days: number) => {
+  const today = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Dhaka" }); // YYYY-MM-DD
+  return (Date.parse(iso) - Date.parse(today)) / 86400000 + days > BOOKING_WINDOW_DAYS;
+};
+
 /** "DD-Mon-YYYY" date to use when boarding at stop `index`; falls back to the picked date when the offsets are unknown. */
 export const boardingDate = (
   iso: string | null,
