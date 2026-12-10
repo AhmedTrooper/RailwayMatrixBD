@@ -8,6 +8,7 @@ import { addToast } from "@heroui/react";
 import { SeatTypeObject } from "@/interface/SeatTypesArray";
 import { isEmpty } from "lodash";
 import { useAuthorizationStore } from "./AuthorizationStore";
+import { boardingDate } from "@/utils/journeyDates";
 
 const sleep = (ms: number): Promise<void> =>
   new Promise((resolve) => setTimeout(resolve, ms));
@@ -129,7 +130,15 @@ export const useMatrixStore = create<MatrixStore>((set, get) => ({
           to,
         });
 
-        const url = `https://railspaapi.shohoz.com/v1.0/web/bookings/search-trips-v2?from_city=${encodeURIComponent(from)}&to_city=${encodeURIComponent(to)}&date_of_journey=${encodeURIComponent(journeyStore.formattedJourneyDate || "")}&seat_class=SHULOV`;
+        // The API reads the date as the day the train leaves `from`, so stops after midnight need the next day.
+        const date = boardingDate(
+          journeyStore.journeyDate,
+          journeyStore.formattedJourneyDate,
+          trainStore.stopDayOffsets,
+          i
+        );
+
+        const url = `https://railspaapi.shohoz.com/v1.0/web/bookings/search-trips-v2?from_city=${encodeURIComponent(from)}&to_city=${encodeURIComponent(to)}&date_of_journey=${encodeURIComponent(date)}&seat_class=SHULOV`;
 
         try {
           const res = await fetch(url, {

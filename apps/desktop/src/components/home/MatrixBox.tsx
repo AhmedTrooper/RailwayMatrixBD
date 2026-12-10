@@ -6,9 +6,12 @@ import { Spinner } from "@heroui/react";
 import { useJourneyStore } from "@/store/journeyStore";
 import { useMatrixStore } from "@/store/matrixStore";
 import { isEmpty } from "lodash";
+import { boardingDate } from "@/utils/journeyDates";
 
 export default function MatrixBox() {
   const routeList = useTrainStore((state) => state.routeList);
+  const stopDayOffsets = useTrainStore((state) => state.stopDayOffsets);
+  const journeyDate = useJourneyStore((state) => state.journeyDate);
   const formattedDate = useJourneyStore((state) => state.formattedJourneyDate);
   const createMatrix = useMatrixStore((state) => state.createMatrix);
   const isLoading = useMatrixStore((state) => state.isLoadingTicketFetching);
@@ -111,7 +114,7 @@ export default function MatrixBox() {
                                 {Number(item.fare) + item.vat_amount} TK
                               </div>
                               <a
-                                href={`https://eticket.railway.gov.bd/booking/train/search?fromcity=${routeList[i]}&tocity=${routeList[j]}&doj=${formattedDate}&class=${item.type}`}
+                                href={`https://eticket.railway.gov.bd/booking/train/search?fromcity=${routeList[i]}&tocity=${routeList[j]}&doj=${boardingDate(journeyDate, formattedDate, stopDayOffsets, i)}&class=${item.type}`}
                                 target="_blank"
                                 rel="noopener noreferrer"
                                 className="mt-2 inline-block px-3 py-1 text-xs font-bold text-white  bg-blue-600  rounded hover:bg-green-700"
