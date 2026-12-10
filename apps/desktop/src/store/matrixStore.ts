@@ -8,6 +8,12 @@ import { addToast } from "@heroui/react";
 import { SeatTypeObject } from "@/interface/SeatTypesArray";
 import { isEmpty } from "lodash";
 import { useAuthorizationStore } from "./AuthorizationStore";
+import {
+  BOOKING_WINDOW_DAYS,
+  boardingDate,
+  isBeyondBookingWindow,
+  shiftedDate,
+} from "@/utils/journeyDates";
 
 const sleep = (ms: number): Promise<void> =>
   new Promise((resolve) => setTimeout(resolve, ms));
@@ -51,6 +57,8 @@ export const useMatrixStore = create<MatrixStore>((set, get) => ({
   dummyMatrixVisible: true,
   setDummyMatrixVisible: (status: boolean) =>
     set({ dummyMatrixVisible: status }),
+  notOnSaleCells: [],
+  notOnSaleOpensOn: null,
   matrixProgress: null,
   setMatrixProgress: (progress) => set({ matrixProgress: progress }),
 
@@ -98,8 +106,20 @@ export const useMatrixStore = create<MatrixStore>((set, get) => ({
 
       const pairs: Array<{ i: number; j: number; from: string; to: string }> =
         [];
+      const notOnSaleCells: string[] = [];
+      let firstOffsetNotOnSale = Infinity;
       for (let i = 0; i < size - 1; i++) {
+        // Boarding after midnight on the last bookable day: that date isn't open yet, so don't ask.
+        const offset = trainStore.stopDayOffsets?.[i] ?? 0;
+        const pickedDate = journeyStore.journeyDate;
+        const notOnSale =
+          !!offset && !!pickedDate && isBeyondBookingWindow(pickedDate, offset);
         for (let j = i + 1; j < size; j++) {
+          if (notOnSale) {
+            notOnSaleCells.push(`${i}-${j}`);
+            firstOffsetNotOnSale = Math.min(firstOffsetNotOnSale, offset);
+            continue;
+          }
           pairs.push({
             i,
             j,
@@ -118,6 +138,16 @@ export const useMatrixStore = create<MatrixStore>((set, get) => ({
         pairs.unshift(preferredPair);
       }
 
+      set({
+        notOnSaleCells,
+        notOnSaleOpensOn: notOnSaleCells.length
+          ? shiftedDate(
+              journeyStore.journeyDate!,
+              firstOffsetNotOnSale - BOOKING_WINDOW_DAYS
+            )
+          : null,
+      });
+
       let stoppedEarly = false;
 
       for (let index = 0; index < pairs.length; index++) {
@@ -129,7 +159,15 @@ export const useMatrixStore = create<MatrixStore>((set, get) => ({
           to,
         });
 
-        const url = `https://railspaapi.shohoz.com/v1.0/web/bookings/search-trips-v2?from_city=${encodeURIComponent(from)}&to_city=${encodeURIComponent(to)}&date_of_journey=${encodeURIComponent(journeyStore.formattedJourneyDate || "")}&seat_class=SHULOV`;
+        // The API reads the date as the day the train leaves `from`, so stops after midnight need the next day.
+        const date = boardingDate(
+          journeyStore.journeyDate,
+          journeyStore.formattedJourneyDate,
+          trainStore.stopDayOffsets,
+          i
+        );
+
+        const url = `https://railspaapi.shohoz.com/v1.0/web/bookings/search-trips-v2?from_city=${encodeURIComponent(from)}&to_city=${encodeURIComponent(to)}&date_of_journey=${encodeURIComponent(date)}&seat_class=SHULOV`;
 
         try {
           const res = await fetch(url, {

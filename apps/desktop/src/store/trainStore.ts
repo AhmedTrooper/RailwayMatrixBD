@@ -9,10 +9,13 @@ import { addToast } from "@heroui/react";
 import { isEmpty } from "lodash";
 import { TrainInformation } from "@/interface/TrainInfo";
 import { useAuthorizationStore } from "./AuthorizationStore";
+import { computeDayOffsets } from "@/utils/journeyDates";
 
 type UserTrainStore = {
   userTrainList: string[] | [];
   routeList: string[];
+  // Days after the picked date on which the train leaves each stop (same order as routeList). null = unknown, use the picked date.
+  stopDayOffsets: number[] | null;
   userTrainModel: string | null;
   userTrainName: string | null;
   setUserTrainList: (trainList: string[] | []) => void;
@@ -64,6 +67,8 @@ export const useTrainStore = create<UserTrainStore>((set, get) => ({
   userTrainName: null,
 
   routeList: [],
+
+  stopDayOffsets: null,
 
   userTrainRouteInformationList: [],
 
@@ -187,7 +192,10 @@ export const useTrainStore = create<UserTrainStore>((set, get) => ({
         const cityList = routeDataObject.data.routes.map(
           (route: { city: any }) => route.city
         );
-        set({ routeList: cityList });
+        set({
+          routeList: cityList,
+          stopDayOffsets: computeDayOffsets(routeDataObject.data.routes),
+        });
       } else {
         addToast({
           title: "Request Error",
