@@ -1,10 +1,15 @@
 import { SeatType } from "@/interface/store/SeatTypeInterface";
 import { useJourneyStore } from "@/store/journeyStore";
 import { useMatrixStore } from "@/store/matrixStore";
+import { useTrainStore } from "@/store/trainStore";
+import { boardingDate } from "@/utils/journeyDates";
 import { Card, CardBody, CardHeader } from "@heroui/card";
 import { ArrowDown } from "lucide-react";
 
 export default function SegmentedRouteList() {
+  const routeList = useTrainStore((state) => state.routeList);
+  const stopDayOffsets = useTrainStore((state) => state.stopDayOffsets);
+  const journeyDate = useJourneyStore((state) => state.journeyDate);
   const formattedDate = useJourneyStore((state) => state.formattedJourneyDate);
   const segmentedSeatArray = useMatrixStore(
     (state) => state.segmentedSeatArray
@@ -42,7 +47,7 @@ export default function SegmentedRouteList() {
                     {Number(seat.fare) + seat.vat_amount} TK
                   </div>
                   <a
-                    href={`https://eticket.railway.gov.bd/booking/train/search?fromcity=${route.fromCity}&tocity=${route.toCity}&doj=${formattedDate}&class=${seat.type}`}
+                    href={`https://eticket.railway.gov.bd/booking/train/search?fromcity=${route.fromCity}&tocity=${route.toCity}&doj=${boardingDate(journeyDate, formattedDate, stopDayOffsets, routeList.indexOf(route.fromCity))}&class=${seat.type}`}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="mt-2 inline-block px-3 py-1 text-xs font-bold text-white  bg-blue-600  rounded hover:bg-green-700"

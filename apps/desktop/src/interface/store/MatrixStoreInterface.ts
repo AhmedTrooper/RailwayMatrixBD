@@ -40,6 +40,9 @@ export interface MatrixStore {
   setSegmentedRouteFound: (srf: boolean) => void;
   searchedForSegmentedRoute: boolean;
   setSearchedForSegmentedRoute: (status: boolean) => void;
+  // Cells ("row-col") left unchecked because their date isn't open for booking yet, and the first day they open.
+  notOnSaleCells: string[];
+  notOnSaleOpensOn: string | null;
   matrixProgress: {
     current: number;
     total: number;
