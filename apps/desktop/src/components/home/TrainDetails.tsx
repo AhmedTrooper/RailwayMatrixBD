@@ -1,9 +1,8 @@
-import { useTrainStore } from "@/store/trainStore";
 import { Button } from "@heroui/react";
 import { isEmpty } from "lodash";
-import RouteInformation from "./RouteInformation";
-import NothingToShowIfNoRouteInformation from "./NothingToShowIfNoRouteInformation";
 import { ChevronDown, ChevronUp } from "lucide-react";
+import { useTrainStore } from "@/store/trainStore";
+import RouteInformation from "./RouteInformation";
 import TrainInformation from "./TrainInformation";
 
 export default function TrainDetails() {
@@ -16,34 +15,38 @@ export default function TrainDetails() {
   const setShowRouteInformation = useTrainStore(
     (state) => state.setShowRouteInformation
   );
-
   const trainInformaton = useTrainStore((state) => state.trainInformaton);
 
-  return (
-    <div className="w-full grid">
-      {trainInformaton && <TrainInformation />}
-      <Button
-        color={!showRouteInformation ? "primary" : "default"}
-        className="w-fit p-4 justify-self-center mt-4 mb-4"
-        onPress={() => setShowRouteInformation(!showRouteInformation)}
-      >
-        {showRouteInformation ? <ChevronUp /> : <ChevronDown />}
-      </Button>
-      {showRouteInformation && !isEmpty(userTrainRouteInformationList) && (
-        <RouteInformation />
-      )}
-      {showRouteInformation && isEmpty(userTrainRouteInformationList) && (
-        <NothingToShowIfNoRouteInformation />
-      )}
+  if (!trainInformaton && isEmpty(userTrainRouteInformationList)) {
+    return null;
+  }
 
-      {showRouteInformation && (
+  return (
+    <div className="w-full grid gap-3">
+      {trainInformaton && <TrainInformation />}
+
+      {!isEmpty(userTrainRouteInformationList) && (
         <Button
-          color={!showRouteInformation ? "primary" : "default"}
-          className="w-fit p-4 justify-self-center mt-4 mb-4"
+          size="sm"
+          variant="bordered"
+          className="w-fit font-semibold justify-self-center rail-btn-secondary"
+          startContent={
+            showRouteInformation ? (
+              <ChevronUp size={16} />
+            ) : (
+              <ChevronDown size={16} />
+            )
+          }
           onPress={() => setShowRouteInformation(!showRouteInformation)}
         >
-          {showRouteInformation ? <ChevronUp /> : <ChevronDown />}
+          {showRouteInformation
+            ? "Hide Full Route"
+            : `Show Full Route (${userTrainRouteInformationList.length} stops)`}
         </Button>
+      )}
+
+      {showRouteInformation && !isEmpty(userTrainRouteInformationList) && (
+        <RouteInformation />
       )}
     </div>
   );

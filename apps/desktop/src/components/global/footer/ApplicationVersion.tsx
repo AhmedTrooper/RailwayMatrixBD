@@ -1,9 +1,9 @@
 import { useApplicationStore } from "@/store/ApplicationStore";
-import { Alert } from "@heroui/react";
+import { openExternalUrl } from "@/utils/http";
 
 export default function ApplicationVersion() {
   const updateMetadata = useApplicationStore((state) => state.updateMetadata);
-    const release_url = updateMetadata?.release_url;
+  const release_url = updateMetadata?.release_url;
   const applicationVersion = useApplicationStore(
     (state) => state.applicationVersion
   );
@@ -12,28 +12,23 @@ export default function ApplicationVersion() {
   );
   const onlineVersion = useApplicationStore((state) => state.onlineVersion);
 
-  return (
-    <div>
-      {applicationVersion && isUpdateAvailable && release_url && (
-        <Alert
-          className="h-fit"
-          color={isUpdateAvailable ? "danger" : "success"}
-          variant="faded"
-        >
-         <a target="_blank" href={release_url}> Current version : {applicationVersion}, Available version :{" "}
-          {onlineVersion}</a>
-        </Alert>
-      )}
+  if (!applicationVersion) return null;
 
-      {applicationVersion && !isUpdateAvailable && (
-        <Alert
-          className="h-fit"
-          color={isUpdateAvailable ? "danger" : "success"}
-          variant="faded"
-        >
-          Current version : {applicationVersion}
-        </Alert>
-      )}
-    </div>
+  if (isUpdateAvailable && release_url) {
+    return (
+      <button
+        type="button"
+        onClick={() => void openExternalUrl(release_url)}
+        className="inline-flex items-center gap-1.5 rounded-full border border-amber-400/30 bg-amber-500/15 px-2.5 py-0.5 text-[11px] font-semibold text-amber-300 hover:bg-amber-500/25 transition-colors whitespace-nowrap tabular-nums cursor-pointer"
+      >
+        v{applicationVersion} → v{onlineVersion}
+      </button>
+    );
+  }
+
+  return (
+    <span className="inline-flex items-center rounded-full border border-sky-400/30 bg-blue-500/15 px-2.5 py-0.5 text-[11px] font-medium text-sky-300 whitespace-nowrap tabular-nums">
+      v{applicationVersion}
+    </span>
   );
 }

@@ -1,12 +1,12 @@
 import { ArrowLeft, ArrowRight, Maximize2, Minus, X } from "lucide-react";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { useState } from "react";
-import ThemeToggleButton from "@/ui/ThemeToggleButton";
 import { useNavigate } from "react-router-dom";
 
 export default function MenuBar() {
-  const [isFullScreen, setIsFullScreen] = useState<boolean | null>(null);
+  const [isFullScreen, setIsFullScreen] = useState(false);
   const navigate = useNavigate();
+
   const startDraggingWindow = async () => {
     try {
       await getCurrentWindow().startDragging();
@@ -18,74 +18,85 @@ export default function MenuBar() {
   const hideWindow = async () => {
     try {
       await getCurrentWindow().minimize();
-    } catch (e) {
-      // console.log(e);
+    } catch {
+      // Browser has no native minimize.
     }
   };
 
   const handleFullScreen = async () => {
     try {
-      let screenStatus = await getCurrentWindow().isFullscreen();
-      setIsFullScreen(screenStatus);
-      // console.log(screenStatus);
-      if (isFullScreen) {
-        await getCurrentWindow().setFullscreen(false);
-        setIsFullScreen(false);
-      } else {
-        await getCurrentWindow().setFullscreen(true);
-        setIsFullScreen(true);
-      }
-    } catch (e) {
-      // console.log(e);
+      const current = await getCurrentWindow().isFullscreen();
+      const next = !current;
+      await getCurrentWindow().setFullscreen(next);
+      setIsFullScreen(next);
+    } catch {
+      setIsFullScreen((prev) => !prev);
     }
   };
 
   const handleWindowClose = async () => {
     try {
       await getCurrentWindow().close();
-    } catch (e) {
-      // console.log(e);
+    } catch {
+      // Browser has no native close.
     }
   };
 
   return (
-    <div className="menu-bar fixed z-50 top-0 grid left-0 grid-cols-3 w-full   bg-[#191f1f] dark:bg-zinc-900">
-      <div className="flex window-control  grid-cols-3 items-start gap-4 p-1 ">
-        <X
+    <header className="menu-bar fixed inset-x-0 top-0 z-40 flex items-center justify-between gap-2 h-9 px-2 bg-rail-chrome/95 backdrop-blur-xl border-b border-slate-800/80">
+      <div className="flex items-center gap-0.5 shrink-0">
+        <button
+          type="button"
           onClick={handleWindowClose}
-          className="cursor-pointer w-5 text-white"
-        />
-        <Minus onClick={hideWindow} className="cursor-pointer w-5 text-white" />
-        <Maximize2
+          aria-label="Close window"
+          className="p-1.5 rounded-md hover:bg-rose-500/20 text-rail-subtle hover:text-rose-300 transition-colors cursor-pointer"
+        >
+          <X size={13} />
+        </button>
+        <button
+          type="button"
+          onClick={hideWindow}
+          aria-label="Minimize window"
+          className="p-1.5 rounded-md hover:bg-rail-hover text-rail-subtle hover:text-rail-ink transition-colors cursor-pointer"
+        >
+          <Minus size={13} />
+        </button>
+        <button
+          type="button"
           onClick={handleFullScreen}
-          className="cursor-pointer w-5 text-white"
-        />
+          aria-label={isFullScreen ? "Exit fullscreen" : "Enter fullscreen"}
+          className="p-1.5 rounded-md hover:bg-rail-hover text-rail-subtle hover:text-rail-ink transition-colors cursor-pointer"
+        >
+          <Maximize2 size={12} />
+        </button>
       </div>
-      <ul
-        className="window-drag-area col-span-2 grid items-center w-full   grid-cols-12 bg-[#191f1f] dark:bg-zinc-900
-"
+
+      <div
+        data-tauri-drag-region
+        onMouseDown={startDraggingWindow}
+        className="flex-1 min-w-0 h-full cursor-grab active:cursor-grabbing select-none flex items-center justify-center"
       >
-        {/* Dragging window section.... */}
-        <li
-          className="col-span-6  w-full h-full cursor-grabbing"
-          onMouseDown={startDraggingWindow}
-        ></li>
+        <span className="h-1 w-10 rounded-full bg-slate-700/70" />
+      </div>
 
-        {/* Navigation section.... */}
-        <li className="grid grid-cols-2 w-fit col-span-4 gap-5 md:gap-15 lg:gap-24 cursor-pointer justify-items-center content-center text-white">
-          <p onClick={() => navigate(-1)}>
-            <ArrowLeft />
-          </p>
-          <p onClick={() => navigate(1)}>
-            {" "}
-            <ArrowRight />
-          </p>
-        </li>
-
-        <li className="w-full col-span-2 pr-3 grid items-center justify-items-center">
-          <ThemeToggleButton />
-        </li>
-      </ul>
-    </div>
+      <div className="flex items-center gap-0.5 shrink-0">
+        <button
+          type="button"
+          onClick={() => navigate(-1)}
+          aria-label="Go back"
+          className="p-1.5 rounded-md hover:bg-rail-hover text-rail-subtle hover:text-rail-ink transition-colors cursor-pointer"
+        >
+          <ArrowLeft size={13} />
+        </button>
+        <button
+          type="button"
+          onClick={() => navigate(1)}
+          aria-label="Go forward"
+          className="p-1.5 rounded-md hover:bg-rail-hover text-rail-subtle hover:text-rail-ink transition-colors cursor-pointer"
+        >
+          <ArrowRight size={13} />
+        </button>
+      </div>
+    </header>
   );
 }

@@ -1,12 +1,10 @@
 import { useJourneyStore } from "@/store/journeyStore";
 import { useTrainStore } from "@/store/trainStore";
-import { Alert } from "@heroui/alert";
-import { Card, CardBody } from "@heroui/card";
 import clsx from "clsx";
-import { MapPin, PersonStanding } from "lucide-react";
+import { ArrowRight, Calendar, MapPin, TrainFront } from "lucide-react";
 
 export default function JourneyInfo() {
-  const formattedJuourneyDate = useJourneyStore(
+  const formattedJourneyDate = useJourneyStore(
     (state) => state.formattedJourneyDate
   );
   const originStation = useJourneyStore((state) => state.originStation);
@@ -15,44 +13,37 @@ export default function JourneyInfo() {
   );
   const userTrainName = useTrainStore((state) => state.userTrainName);
 
+  const missingDate = Boolean(userTrainName && !formattedJourneyDate);
+
   return (
-    <Card
-      className={clsx("w-full sm:col-span-2 mt-2", {
-        "border border-amber-600":
-          userTrainName && !(userTrainName && formattedJuourneyDate),
-      })}
+    <div
+      className={clsx(
+        "w-full min-w-0 rounded-xl border bg-rail-canvas/70 p-2.5 flex flex-wrap items-center gap-2 text-xs",
+        missingDate ? "border-amber-400/50" : "border-slate-800"
+      )}
     >
-      <CardBody>
-        <div className="grid sm:grid-cols-2">
-          {formattedJuourneyDate && (
-            <div className="mt-2 mb-2 sm:col-span-2 font-bold">
-              <Alert
-                color="success"
-                variant="faded"
-              >
-                {formattedJuourneyDate}
-              </Alert>
-            </div>
-          )}
+      {formattedJourneyDate && (
+        <span className="inline-flex items-center gap-1.5 rounded-md bg-blue-500/15 border border-blue-400/30 px-2 py-1 text-sky-200 font-semibold tabular-nums">
+          <Calendar size={12} className="shrink-0" />
+          {formattedJourneyDate}
+        </span>
+      )}
 
-          {userTrainName && (
-            <div className="text-green-600 font-bold mt-2  sm:col-span-2 mb-4">
-              <Alert color="primary">{userTrainName}</Alert>
-            </div>
-          )}
+      {userTrainName && (
+        <span className="inline-flex items-center gap-1.5 rounded-md bg-rail-raised border border-slate-700/80 px-2 py-1 text-rail-ink font-semibold min-w-0 break-words">
+          <TrainFront size={12} className="text-cyan-300 shrink-0" />
+          <span className="truncate">{userTrainName}</span>
+        </span>
+      )}
 
-          {(originStation || destinationStation) && (
-            <div className="grid sm:grid-cols-2 sm:col-span-2 gap-4">
-              <div className="grid justify-items-stretch grid-cols-2">
-                <PersonStanding /> {originStation}
-              </div>
-              <p className="grid justify-items-stretch grid-cols-2">
-                <MapPin /> {destinationStation}
-              </p>
-            </div>
-          )}
-        </div>
-      </CardBody>
-    </Card>
+      {(originStation || destinationStation) && (
+        <span className="inline-flex items-center gap-1.5 rounded-md bg-rail-raised border border-slate-800 px-2 py-1 text-rail-ink font-medium min-w-0 flex-wrap">
+          <MapPin size={12} className="text-sky-300 shrink-0" />
+          <span>{originStation || "—"}</span>
+          <ArrowRight size={12} className="text-rail-subtle shrink-0" />
+          <span>{destinationStation || "—"}</span>
+        </span>
+      )}
+    </div>
   );
 }

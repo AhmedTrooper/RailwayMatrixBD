@@ -1,7 +1,7 @@
 {
   "name": "railwaymatrix",
   "private": true,
-  "version": "0.9.1",
+  "version": "0.9.2",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -32,6 +32,7 @@
     "@tauri-apps/plugin-opener": "^2.2.7",
     "@tauri-apps/plugin-os": "^2.2.1",
     "@tauri-apps/plugin-process": "^2.4.0",
+    "@tauri-apps/plugin-sql": "^2.7.0",
     "@tauri-apps/plugin-updater": "~2",
     "capitalize": "^2.0.4",
     "clsx": "^2.1.1",

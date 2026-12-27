@@ -2,7 +2,7 @@ import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 
 import { AuthorizationStoreInterface } from "@/interface/store/AuthorizationStore";
-import { normalizeAuthToken } from "@/utils/http";
+import { normalizeAuthToken, stripQuotesAndTrim } from "@/utils/http";
 
 const AUTH_STORAGE_KEY = "railwaymatrix_auth";
 
@@ -14,10 +14,12 @@ export const useAuthorizationStore = create<AuthorizationStoreInterface>()(
         set({ token: token ? normalizeAuthToken(token) : null }),
 
       uudid: "",
-      setUUDId: (uudid: string | null) => set({ uudid: uudid?.trim() ?? "" }),
+      setUUDId: (uudid: string | null) =>
+        set({ uudid: uudid ? stripQuotesAndTrim(uudid) : "" }),
 
       ssdk: null,
-      setSSDK: (ssdk: string | null) => set({ ssdk: ssdk?.trim() || null }),
+      setSSDK: (ssdk: string | null) =>
+        set({ ssdk: ssdk ? stripQuotesAndTrim(ssdk) || null : null }),
 
       resetAuthData: () => set({ token: null, uudid: "", ssdk: null }),
     }),

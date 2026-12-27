@@ -2,7 +2,7 @@ APP_DIR := apps/desktop
 TAURI_DIR := apps/desktop/src-tauri
 
 .DEFAULT_GOAL := help
-.PHONY: install tauri-dev tauri-android-dev tauri-build tauri-android-build build lint fmt clippy check add help
+.PHONY: install tauri-dev tauri-android-dev tauri-build tauri-android-build build lint test fmt clippy check add help
 
 help: ## show available targets
 	@grep -E '^[a-zA-Z0-9_-]+:.*## ' $(MAKEFILE_LIST) | awk 'BEGIN{FS=":.*## "}{printf "  %-22s %s\n", $$1, $$2}'
@@ -27,6 +27,9 @@ build: ## bun run build (tsc + vite build, frontend only)
 
 lint: ## bun run lint (tsc --noEmit, frontend only)
 	cd $(APP_DIR) && bun run lint
+
+test: ## bun test (offline unit tests, apps/desktop)
+	cd $(APP_DIR) && bun test
 
 fmt: ## cargo fmt (src-tauri)
 	cd $(TAURI_DIR) && cargo fmt

@@ -1,0 +1,13 @@
+# AI / agent local skill directories
+.gemini/
+design-system/
+
+# Dependencies & build artifacts
+node_modules/
+dist/
+src-tauri/target/
+
+# OS & logs
+.DS_Store
+*.log
+*.local

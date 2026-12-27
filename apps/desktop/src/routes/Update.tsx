@@ -10,31 +10,34 @@ export default function UpdatePage() {
     (state) => state.updateInstalling
   );
   const updateInstalled = useApplicationStore((state) => state.updateInstalled);
+
   if (!updateMetadata) return null;
+
   return (
-    <div className="mt-0 p-4 grid">
-      <Card className="w-fit justify-self-center self-center">
-        <CardHeader>Version : {updateMetadata.version}</CardHeader>
-        <CardBody>
-          {updateMetadata.author && <p>Author : {updateMetadata.author}</p>}
+    <div className="p-3 sm:p-6 flex justify-center">
+      <Card className="w-full max-w-lg rail-card text-rail-ink">
+        <CardHeader className="font-bold text-base border-b border-slate-800/80">
+          Update v{updateMetadata.version}
+        </CardHeader>
+        <CardBody className="gap-3 text-sm text-rail-muted">
+          {updateMetadata.author && <p>Author: {updateMetadata.author}</p>}
           {!isEmpty(updateMetadata.release_date) && (
-            <p>Release Date : {updateMetadata.release_date}</p>
+            <p>Release Date: {updateMetadata.release_date}</p>
           )}
           {!isEmpty(updateMetadata.features) && (
-            <div className="border p-2 border-zinc-900 rounded-md dark:border-zinc-700 mt-2">
-              Features:
-              <ul>
+            <div className="border p-3 border-slate-800/80 bg-rail-canvas/70 rounded-lg">
+              <p className="font-semibold text-rail-ink mb-1">Features</p>
+              <ul className="list-disc pl-4 space-y-0.5 text-xs">
                 {updateMetadata.features.map((feature, index) => (
                   <li key={index}>{feature}</li>
                 ))}
               </ul>
             </div>
           )}
-
           {!isEmpty(updateMetadata.fixed_errors) && (
-            <div className="border p-2 border-zinc-900 rounded-md dark:border-zinc-700 mt-2">
-              Fixed errors:
-              <ul>
+            <div className="border p-3 border-slate-800/80 bg-rail-canvas/70 rounded-lg">
+              <p className="font-semibold text-rail-ink mb-1">Fixed</p>
+              <ul className="list-disc pl-4 space-y-0.5 text-xs">
                 {updateMetadata.fixed_errors.map((fxError, index) => (
                   <li key={index}>{fxError}</li>
                 ))}
@@ -42,22 +45,23 @@ export default function UpdatePage() {
             </div>
           )}
           {!isEmpty(updateMetadata.platforms) && (
-            <div>
-              Supported Platforms :
-              <ul>
+            <div className="text-xs space-y-1">
+              <p className="font-semibold text-rail-ink">Supported Platforms</p>
+              <ul className="list-disc pl-4 space-y-0.5">
                 {updateMetadata.platforms.map((platform, index) => (
                   <li key={index}>{platform}</li>
                 ))}
               </ul>
-              <p>Severity : {updateMetadata.severity}</p>
+              <p className="pt-1">Severity: {updateMetadata.severity}</p>
             </div>
           )}
         </CardBody>
-        <CardFooter className="flex-col gap-2 items-start">
-          {updateMetadata.notes && <p>Notes : {updateMetadata.notes}</p>}
+        <CardFooter className="flex-col gap-2 items-start border-t border-slate-800/80">
+          {updateMetadata.notes && (
+            <p className="text-xs text-rail-muted">{updateMetadata.notes}</p>
+          )}
           <Button
-            color="success"
-            className="w-full"
+            className="w-full font-semibold rail-btn-gradient"
             isDisabled={updateInstalling || updateInstalled}
             onPress={() => installUpdate()}
           >

@@ -1,49 +1,192 @@
+import { useEffect, useMemo, useState } from "react";
+import { Alert, Button, Card, CardBody, Spinner } from "@heroui/react";
+import { RefreshCw, Search, Square, Ticket } from "lucide-react";
+import { useAuthorizationStore } from "@/store/AuthorizationStore";
+import { useRouteSearchStore } from "@/store/routeSearchStore";
 import { useTrainStore } from "@/store/trainStore";
+import { normalizeCity } from "@/utils/seatCacheDb";
 import SegmentedOriginStationDropdown from "./SegmentedOriginStationDropdown";
-import { isEmpty } from "lodash";
 import SegmentedDestinationStationDropdown from "./SegmentedDestinationStationDropdown";
-import { Button } from "@heroui/react";
-import { useMatrixStore } from "@/store/matrixStore";
+import RouteGraph from "./RouteGraph";
 import SegmentedRouteList from "./SegmentedRouteList";
 import SegmentedRouteNotFound from "./SegmentedRouteNotFound";
+import CacheRefreshAdvisory from "./CacheRefreshAdvisory";
 
 export default function SegmentedRoute() {
   const routeList = useTrainStore((state) => state.routeList);
-  const segmentedRouteFinder = useMatrixStore(
-    (state) => state.segmentedRouteFinder
+  const routeInfoList = useTrainStore(
+    (state) => state.userTrainRouteInformationList
   );
-  const segmentedSeatArray = useMatrixStore(
-    (state) => state.segmentedSeatArray
-  );
-  const segmentedRouteFound = useMatrixStore(
-    (state) => state.segmentedRouteFound
-  );
+  const token = useAuthorizationStore((state) => state.token);
+  const ssdk = useAuthorizationStore((state) => state.ssdk);
+  const uudid = useAuthorizationStore((state) => state.uudid);
+  const isAuthorized = Boolean(token && ssdk && uudid);
 
-  const searchedForSegmentedRoute = useMatrixStore(
-    (state) => state.searchedForSegmentedRoute
-  );
-  useMatrixStore((state) => state.showTicketFoundBox);
+  const startStation = useRouteSearchStore((state) => state.startStation);
+  const endStation = useRouteSearchStore((state) => state.endStation);
+  const isSearching = useRouteSearchStore((state) => state.isSearching);
+  const progress = useRouteSearchStore((state) => state.progress);
+  const result = useRouteSearchStore((state) => state.result);
+  const startSearch = useRouteSearchStore((state) => state.startSearch);
+  const stopSearch = useRouteSearchStore((state) => state.stopSearch);
+
+  const [selectedSegmentIndex, setSelectedSegmentIndex] = useState<
+    number | null
+  >(null);
+
+  useEffect(() => {
+    setSelectedSegmentIndex(null);
+  }, [result]);
+
+  const startIndex = useMemo(() => {
+    if (!startStation) return -1;
+    const norm = normalizeCity(startStation);
+    return routeList.findIndex((city) => normalizeCity(city) === norm);
+  }, [routeList, startStation]);
+
+  const endIndex = useMemo(() => {
+    if (!endStation) return -1;
+    const norm = normalizeCity(endStation);
+    return routeList.findIndex((city) => normalizeCity(city) === norm);
+  }, [routeList, endStation]);
+
+  const canSearch =
+    isAuthorized &&
+    !isSearching &&
+    startIndex >= 0 &&
+    endIndex > startIndex;
 
   return (
-    <div className="segmented-route grid w-full grid-cols-1 sm:grid-cols-2 justify-items-stretch rounded-md gap-3 p-4 mt-2">
-      <h1 className="text-blue-600 font-bold text-xl text-center sm:col-span-2">
-        Check Ticket Availability
-      </h1>
-      {!isEmpty(routeList) && <SegmentedOriginStationDropdown />}
-      {!isEmpty(routeList) && <SegmentedDestinationStationDropdown />}
-      <Button
-        color="primary"
-        className="p-5 w-40 h-18 font-bold justify-self-center sm:col-span-2"
-        onPress={() => segmentedRouteFinder()}
-      >
-        Check Availability
-      </Button>
-      {!isEmpty(segmentedSeatArray) &&
-        segmentedRouteFound &&
-        searchedForSegmentedRoute && <SegmentedRouteList />}
-      {isEmpty(segmentedSeatArray) &&
-        !segmentedRouteFound &&
-        searchedForSegmentedRoute && <SegmentedRouteNotFound />}
-    </div>
+    <Card className="w-full min-w-0 rail-card rounded-2xl">
+      <CardBody className="grid gap-4 p-4 sm:p-5 min-w-0">
+        <div className="flex items-start gap-2.5 min-w-0">
+          <span className="w-8 h-8 rounded-lg bg-gradient-to-br from-blue-500/20 to-cyan-500/20 border border-blue-400/30 flex items-center justify-center text-sky-300 shrink-0 mt-0.5">
+            <Ticket size={16} />
+          </span>
+          <div className="space-y-0.5 min-w-0">
+            <h2 className="text-base sm:text-xl font-bold rail-heading-gradient">
+              Segmented Ticket Finder
+            </h2>
+            <p className="text-xs text-rail-muted leading-relaxed">
+              Finds the fewest tickets (max 4) sequentially with 10-minute local
+              cache. Matches website Counter + Online availability and displays
+              both separately.
+            </p>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <SegmentedOriginStationDropdown />
+          <SegmentedDestinationStationDropdown />
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
+          <Button
+            className="font-bold w-full sm:w-auto rail-btn-gradient"
+            startContent={<Search size={16} />}
+            isDisabled={!canSearch}
+            onPress={() => startSearch({ forceRefresh: false })}
+          >
+            Search Tickets
+          </Button>
+
+          <Button
+            variant="bordered"
+            className="font-semibold w-full sm:w-auto border-slate-700 bg-rail-raised/80 hover:bg-rail-hover text-rail-ink"
+            startContent={<RefreshCw size={15} />}
+            isDisabled={!canSearch}
+            onPress={() => startSearch({ forceRefresh: true })}
+          >
+            Force Refresh
+          </Button>
+
+          {isSearching && (
+            <Button
+              color="danger"
+              variant="flat"
+              className="font-semibold w-full sm:w-auto"
+              startContent={<Square size={14} />}
+              onPress={() => stopSearch()}
+            >
+              Stop
+            </Button>
+          )}
+        </div>
+
+        <CacheRefreshAdvisory
+          oldestCacheTimestamp={
+            !isSearching && result && result.cacheHits > 0
+              ? result.oldestCacheTimestamp
+              : null
+          }
+          canForceRefresh={canSearch}
+          onForceRefresh={() => startSearch({ forceRefresh: true })}
+        />
+
+        {isSearching && progress && (
+          <div className="rounded-xl border border-blue-400/30 bg-blue-500/10 p-3 sm:p-4 grid gap-2">
+            <div className="flex flex-wrap items-center gap-2 text-xs sm:text-sm font-semibold text-sky-200">
+              <Spinner size="sm" color="primary" />
+              <span>
+                Phase {progress.phase}/{progress.maxPhases} —{" "}
+                {progress.message}
+              </span>
+            </div>
+            <div className="flex flex-wrap gap-x-3 gap-y-1 text-[11px] text-rail-muted">
+              <span>API calls: {progress.apiCalls}</span>
+              <span>Cache hits: {progress.cacheHits}</span>
+              <span>Dead ends pruned: {progress.deadStopCount}</span>
+              <span>Delay: 1s normal / 2s retry</span>
+            </div>
+          </div>
+        )}
+
+        {!isSearching && result?.status === "stopped" && (
+          <Alert color="warning" className="w-full text-xs">
+            Search stopped. Graph hidden to avoid showing incomplete results.
+          </Alert>
+        )}
+
+        {!isSearching &&
+          (result?.status === "rate_limited" ||
+            result?.status === "auth_error") && (
+            <Alert color="danger" className="w-full text-xs">
+              {result.errorMessage ||
+                "Search stopped immediately to protect your account."}
+            </Alert>
+          )}
+
+        {!isSearching && result?.status === "not_found" && (
+          <SegmentedRouteNotFound
+            apiCalls={result.apiCalls}
+            cacheHits={result.cacheHits}
+            notOnSaleStops={result.notOnSaleStops}
+          />
+        )}
+
+        {!isSearching &&
+          result?.status === "found" &&
+          result.segments.length > 0 &&
+          startIndex >= 0 &&
+          endIndex > startIndex && (
+            <div className="grid gap-3.5 min-w-0">
+              <RouteGraph
+                routeList={routeList}
+                routeInfoList={routeInfoList}
+                startIndex={startIndex}
+                endIndex={endIndex}
+                result={result}
+                selectedSegmentIndex={selectedSegmentIndex}
+                onSelectSegment={setSelectedSegmentIndex}
+              />
+              <SegmentedRouteList
+                segments={result.segments}
+                selectedSegmentIndex={selectedSegmentIndex}
+                onSelectSegment={setSelectedSegmentIndex}
+              />
+            </div>
+          )}
+      </CardBody>
+    </Card>
   );
 }

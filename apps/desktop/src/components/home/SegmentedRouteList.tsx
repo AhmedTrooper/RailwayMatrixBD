@@ -1,66 +1,205 @@
-import { SeatType } from "@/interface/store/SeatTypeInterface";
-import { useJourneyStore } from "@/store/journeyStore";
-import { useMatrixStore } from "@/store/matrixStore";
-import { useTrainStore } from "@/store/trainStore";
-import { boardingDate } from "@/utils/journeyDates";
 import { Card, CardBody, CardHeader } from "@heroui/card";
-import { ArrowDown } from "lucide-react";
+import { Button } from "@heroui/react";
+import clsx from "clsx";
+import { ArrowRight, CalendarClock, ExternalLink } from "lucide-react";
+import { openExternalUrl } from "@/utils/http";
+import { isoToRailwayDate } from "@/utils/journeyDates";
+import { RouteSegmentResult } from "@/utils/routeSearchEngine";
 
-export default function SegmentedRouteList() {
-  const routeList = useTrainStore((state) => state.routeList);
-  const stopDayOffsets = useTrainStore((state) => state.stopDayOffsets);
-  const journeyDate = useJourneyStore((state) => state.journeyDate);
-  const formattedDate = useJourneyStore((state) => state.formattedJourneyDate);
-  const segmentedSeatArray = useMatrixStore(
-    (state) => state.segmentedSeatArray
+interface SegmentedRouteListProps {
+  segments: RouteSegmentResult[];
+  selectedSegmentIndex: number | null;
+  onSelectSegment: (idx: number | null) => void;
+}
+
+const CARD_ACCENTS = [
+  "border-l-blue-500",
+  "border-l-cyan-400",
+  "border-l-emerald-500",
+  "border-l-amber-400",
+];
+
+const BADGE_COLORS = [
+  "bg-blue-500/15 border border-blue-400/35 text-sky-200",
+  "bg-cyan-500/15 border border-cyan-400/35 text-cyan-200",
+  "bg-emerald-500/15 border border-emerald-400/35 text-emerald-200",
+  "bg-amber-500/15 border border-amber-400/35 text-amber-200",
+];
+
+export default function SegmentedRouteList({
+  segments,
+  selectedSegmentIndex,
+  onSelectSegment,
+}: SegmentedRouteListProps) {
+  const hasOvernightNextDay = segments.some(
+    (seg, idx) =>
+      idx > 0 &&
+      Boolean(segments[0]?.boardingDate) &&
+      seg.boardingDate > segments[0].boardingDate
   );
-  return (
-    <div className="grid justify-self-center gap-4 max-h-[80vh] overflow-auto w-full  sm:col-span-2 pt-4 pb-4">
-      {segmentedSeatArray.map((route, index) => (
-        <div
-          key={index}
-          className="grid justify-items-center w-full justify-self-center p-2"
-        >
-          <Card className="w-full">
-            <CardHeader className="text-[15px] grid">
-              <p>{route.fromCity}</p>
 
-              <ArrowDown />
-              <p>{route.toCity}</p>
-            </CardHeader>
-            <CardBody className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 justify-items-center gap-4">
-              {route.seatsArr.map((seat: SeatType, idx: number) => (
-                <div
-                  key={idx}
-                  className="w-fit p-2 mb-1 bg-red-100 dark:bg-zinc-800 border border-gray-200 dark:border-zinc-700 rounded shadow-sm"
+  return (
+    <div className="grid w-full min-w-0 gap-3">
+      <div
+        role="note"
+        data-testid="ticket-date-verify-banner"
+        className="w-full min-w-0 rounded-xl border border-amber-400/35 bg-amber-500/10 px-3 py-2 flex items-start gap-2 text-[11px] leading-relaxed text-amber-100/95"
+      >
+        <CalendarClock size={14} className="mt-0.5 shrink-0 text-amber-300" />
+        <p className="min-w-0 break-words">
+          <span className="font-semibold text-amber-200">
+            {hasOvernightNextDay
+              ? "Overnight date split detected:"
+              : "Before completing payment:"}
+          </span>{" "}
+          Verify each ticket&apos;s exact{" "}
+          <span className="font-semibold text-amber-100">
+            journey date, AM/PM departure, train number, and From → To portion
+          </span>{" "}
+          on the official eTicket page so you don&apos;t accidentally book
+          another day&apos;s run or the wrong segment.
+        </p>
+      </div>
+
+      {segments.map((seg, index) => {
+        const isSelected = selectedSegmentIndex === index;
+        const isDimmed = selectedSegmentIndex !== null && !isSelected;
+        const apiDate = isoToRailwayDate(seg.boardingDate);
+        const isNextDay =
+          index > 0 &&
+          Boolean(segments[0]?.boardingDate) &&
+          seg.boardingDate > segments[0].boardingDate;
+        const visibleSeats = [...seg.seats]
+          .filter(
+            (seat) =>
+              (seat.seat_counts?.online ?? 0) > 0 ||
+              (seat.seat_counts?.offline ?? 0) > 0
+          )
+          .sort(
+            (a, b) =>
+              Number(a.fare) +
+              a.vat_amount -
+              (Number(b.fare) + b.vat_amount)
+          );
+
+        return (
+          <Card
+            key={`${seg.fromIndex}-${seg.toIndex}`}
+            className={clsx(
+              "w-full min-w-0 text-left rail-card rail-card-interactive rounded-2xl border-l-4 transition-opacity",
+              CARD_ACCENTS[index % CARD_ACCENTS.length],
+              isSelected && "ring-2 ring-blue-400/60",
+              isDimmed && "opacity-55"
+            )}
+          >
+            <CardHeader
+              onClick={() => onSelectSegment(isSelected ? null : index)}
+              className="flex flex-wrap items-center justify-between gap-2 px-4 pt-3.5 pb-2 cursor-pointer hover:bg-rail-hover/40 transition-colors"
+            >
+              <div className="flex flex-wrap items-center gap-2 min-w-0">
+                <span
+                  className={clsx(
+                    "px-2 py-0.5 text-[11px] font-bold rounded-full shrink-0",
+                    BADGE_COLORS[index % BADGE_COLORS.length]
+                  )}
                 >
-                  <div className="font-bold text-blue-600 dark:text-blue-400 truncate dark:bg-transparent">
-                    {seat.type}
-                  </div>
-                  <div className="text-green-700 dark:text-green-400 font-medium dark:bg-transparent">
-                    <span className="font-bold text-lg">
-                      {seat.seat_counts.offline + seat.seat_counts.online}
-                    </span>{" "}
-                    Seats
-                  </div>
-                  <div className="text-gray-700 dark:text-gray-300 font-semibold dark:bg-transparent">
-                    {Number(seat.fare) + seat.vat_amount} TK
-                  </div>
-                  <a
-                    href={`https://eticket.railway.gov.bd/booking/train/search?fromcity=${route.fromCity}&tocity=${route.toCity}&doj=${boardingDate(journeyDate, formattedDate, stopDayOffsets, routeList.indexOf(route.fromCity))}&class=${seat.type}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="mt-2 inline-block px-3 py-1 text-xs font-bold text-white  bg-blue-600  rounded hover:bg-green-700"
-                  >
-                    Buy
-                  </a>
-                </div>
-              ))}
+                  Ticket #{index + 1}
+                </span>
+                <span className="font-bold text-sm sm:text-base text-rail-ink flex flex-wrap items-center gap-1 min-w-0 break-words">
+                  <span>{seg.fromCity.replace(/_/g, " ")}</span>
+                  <ArrowRight size={14} className="text-rail-subtle shrink-0" />
+                  <span>{seg.toCity.replace(/_/g, " ")}</span>
+                </span>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
+                <span className="px-2 py-0.5 rounded bg-rail-raised border border-slate-700/80 text-rail-muted font-medium tabular-nums">
+                  {apiDate}
+                </span>
+                {isNextDay && (
+                  <span className="px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/35 text-amber-200 font-semibold">
+                    Next Day
+                  </span>
+                )}
+                {seg.travelTime && (
+                  <span className="px-2 py-0.5 rounded bg-rail-raised border border-slate-700/80 text-rail-muted tabular-nums">
+                    {seg.travelTime}
+                  </span>
+                )}
+                <span
+                  className={clsx(
+                    "px-2 py-0.5 rounded-full font-semibold",
+                    seg.fromCache
+                      ? "bg-amber-500/15 border border-amber-400/30 text-amber-200"
+                      : "bg-emerald-500/15 border border-emerald-400/30 text-emerald-200"
+                  )}
+                >
+                  {seg.fromCache ? "Cached" : "Live"}
+                </span>
+              </div>
+            </CardHeader>
+
+            <CardBody className="px-4 pt-1 pb-3.5 gap-2.5">
+              {(seg.departureDateTime || seg.arrivalDateTime) && (
+                <p className="text-xs text-rail-muted tabular-nums">
+                  {seg.departureDateTime || "?"} → {seg.arrivalDateTime || "?"}
+                </p>
+              )}
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-2.5">
+                {visibleSeats.map((seat) => {
+                  const online = seat.seat_counts?.online ?? 0;
+                  const offline = seat.seat_counts?.offline ?? 0;
+                  const total = online + offline;
+                  const totalFare = Number(seat.fare) + Number(seat.vat_amount);
+
+                  return (
+                    <div
+                      key={seat.type}
+                      className="rounded-xl border border-slate-800 bg-rail-canvas/80 hover:border-blue-400/50 transition-colors p-3 flex flex-col justify-between gap-2.5 min-w-0"
+                    >
+                      <div className="space-y-1.5">
+                        <div className="flex flex-wrap items-center justify-between gap-1">
+                          <span className="font-bold text-sm text-rail-ink">
+                            {seat.type}
+                          </span>
+                          <span className="font-bold text-sm text-sky-300 tabular-nums">
+                            {totalFare} TK
+                          </span>
+                        </div>
+
+                        <div className="flex flex-wrap gap-1 text-[11px] tabular-nums">
+                          <span className="px-1.5 py-0.5 rounded font-semibold bg-emerald-500/15 text-emerald-200 border border-emerald-400/30">
+                            Total: {total}
+                          </span>
+                          <span className="px-1.5 py-0.5 rounded bg-blue-500/15 text-sky-200 border border-blue-400/30 font-medium">
+                            Online: {online}
+                          </span>
+                          <span className="px-1.5 py-0.5 rounded bg-rail-raised border border-slate-700/80 text-rail-muted font-medium">
+                            Counter: {offline}
+                          </span>
+                        </div>
+                      </div>
+
+                      <Button
+                        size="sm"
+                        className="w-full font-bold rail-btn-gradient"
+                        endContent={<ExternalLink size={12} />}
+                        onPress={() => {
+                          const buyUrl = `https://eticket.railway.gov.bd/booking/train/search?fromcity=${encodeURIComponent(seg.fromCity)}&tocity=${encodeURIComponent(seg.toCity)}&doj=${encodeURIComponent(apiDate)}&class=${encodeURIComponent(seat.type)}`;
+                          void openExternalUrl(buyUrl);
+                        }}
+                      >
+                        Buy
+                      </Button>
+                    </div>
+                  );
+                })}
+              </div>
             </CardBody>
           </Card>
-          {index != segmentedSeatArray.length - 1 && <ArrowDown></ArrowDown>}
-        </div>
-      ))}
+        );
+      })}
     </div>
   );
 }

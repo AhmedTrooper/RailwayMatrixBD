@@ -1,7 +1,6 @@
 import { useEffect } from "react";
 import "./App.css";
 import MenuBar from "./components/global/menubar/MenuBar";
-import useThemeStore from "./store/themeStore";
 import { Outlet } from "react-router-dom";
 import useOsInfoStore from "./store/osInfoStore";
 import { useStationStore } from "./store/stationListStore";
@@ -10,13 +9,12 @@ import { useTrainListStore } from "./store/trainListStore";
 import clsx from "clsx";
 import Footer from "./components/global/footer/Footer";
 import { useApplicationStore } from "./store/ApplicationStore";
-import MobileMenuBar from "./components/global/menubar/MobileMenuBar";
+import AuthSidebarShell from "./components/global/AuthSidebarShell";
 import { Download, X } from "lucide-react";
 import { Button } from "@heroui/react";
+import { isTauriRuntime, openExternalUrl } from "./utils/http";
 
 function App() {
-  const dark = useThemeStore((state) => state.dark);
-  const setDark = useThemeStore((state) => state.setDark);
   const detectOS = useOsInfoStore((state) => state.detectMobileOS);
   const isMobileOS = useOsInfoStore((state) => state.isMobileOS);
   const stationList = useStationStore((state) => state.stationList);
@@ -31,11 +29,9 @@ function App() {
   const setFormattedTrainList = useJourneyStore(
     (state) => state.setFormattedTrainList
   );
-
   const fetchApplicationVersion = useApplicationStore(
     (state) => state.fetchApplicationVersion
   );
-
   const updateMetadata = useApplicationStore((state) => state.updateMetadata);
   const isUpdateAvailable = useApplicationStore(
     (state) => state.isUpdateAvailable
@@ -48,31 +44,13 @@ function App() {
   );
 
   useEffect(() => {
-    const savedTheme = localStorage.getItem("theme");
-    if (savedTheme === "dark") setDark(true);
-  }, [setDark]);
-
-  useEffect(() => {
+    document.documentElement.classList.add("dark");
     detectOS();
-  }, []);
-
-  useEffect(() => {
     fetchApplicationVersion();
-  }, []);
-
-  useEffect(() => {
     detectUpdate();
-  }, []);
+  }, [detectOS, fetchApplicationVersion, detectUpdate]);
 
   useEffect(() => {
-    if (dark) {
-      document.documentElement.classList.add("dark");
-      localStorage.setItem("theme", "dark");
-    } else {
-      document.documentElement.classList.remove("dark");
-      localStorage.setItem("theme", "light");
-    }
-
     const items = stationList.map((station: string, index: number) => ({
       key: index,
       label: station,
@@ -80,14 +58,13 @@ function App() {
     setOriginStationList(items);
     setDestinationStationList(items);
     const formatedTrainItems = trainList.map(
-      (station: string, index: number) => ({
+      (train: string, index: number) => ({
         key: index,
-        label: station,
+        label: train,
       })
     );
     setFormattedTrainList(formatedTrainItems);
   }, [
-    dark,
     stationList,
     setOriginStationList,
     setDestinationStationList,
@@ -108,54 +85,58 @@ function App() {
   return (
     <div
       className={clsx(
-        "grid min-h-screen text-black dark:bg-zinc-900 dark:text-white transition-colors ",
+        "min-h-dvh flex flex-col bg-rail-canvas text-rail-ink overflow-x-clip",
         {
-          "pt-10": !isMobileOS,
+          "pt-9": !isMobileOS,
         }
       )}
     >
       {!isMobileOS && <MenuBar />}
-      {isMobileOS && <MobileMenuBar />}
-      {typeof window !== "undefined" &&
-        "__TAURI_INTERNALS__" in window &&
-        isUpdateAvailable &&
-        updateMetadata?.severity === "high" &&
-        showWarningDialog && (
-          <div className="w-60 h-fit sm:w-80 grid gap-4  dark:bg-zinc-900 shadow-lg p-4 shadow-black  z-50 mt-10 justify-self-center rounded-lg">
-            <p onClick={() => setShowWarningDialog(!showWarningDialog)}>
-              <X className="cursor-pointer text-red-600" />
-            </p>
-            <h1 className="font-bold text-green-600">
-              Application Update Required
-            </h1>
-            <p>
-              This version of the application is no longer supported. A critical
-              update is available.
-              <br />
-              Please update to the latest version to continue using the app.{" "}
-              {String(showWarningDialog)}
-            </p>
 
-            <Button
-              color="danger"
-              className="p-6"
-            >
-              {updateMetadata?.severity.toUpperCase()}
-            </Button>
-            <a
-              target="_blank"
-              href={
-                updateMetadata.release_url ? updateMetadata.release_url : "/"
-              }
-              className="flex gap-2 w-fir p-3 shadow-lg shadow-black font-bold justify-center bg-green-600 text-white rounded-lg"
-            >
-              <Download /> Download Now
-            </a>
-          </div>
-        )}
+      <AuthSidebarShell hasDesktopTitlebar={!isMobileOS}>
+        {isTauriRuntime() &&
+          isUpdateAvailable &&
+          updateMetadata?.severity === "high" &&
+          showWarningDialog && (
+            <div className="mx-auto mt-4 w-[calc(100%-1rem)] max-w-md rounded-xl rail-card border-rose-400/35 p-4 grid gap-3 z-40">
+              <div className="flex items-center justify-between gap-2">
+                <h1 className="font-bold text-rose-300 text-sm">
+                  Application Update Required
+                </h1>
+                <button
+                  type="button"
+                  aria-label="Dismiss update warning"
+                  onClick={() => setShowWarningDialog(false)}
+                  className="p-1 rounded hover:bg-rail-hover text-rail-muted hover:text-rail-ink transition-colors cursor-pointer"
+                >
+                  <X size={16} />
+                </button>
+              </div>
+              <p className="text-xs text-rail-muted leading-relaxed">
+                This version of the application is no longer supported. A
+                critical update is available. Please update to continue.
+              </p>
+              <Button
+                className="w-full font-semibold rail-btn-gradient"
+                size="sm"
+                startContent={<Download size={15} />}
+                onPress={() => {
+                  if (updateMetadata.release_url) {
+                    void openExternalUrl(updateMetadata.release_url);
+                  }
+                }}
+              >
+                Download Now
+              </Button>
+            </div>
+          )}
 
-      <Outlet />
-      {!isMobileOS && <Footer />}
+        <main className="flex-1 w-full min-w-0">
+          <Outlet />
+        </main>
+
+        {!isMobileOS && <Footer />}
+      </AuthSidebarShell>
     </div>
   );
 }

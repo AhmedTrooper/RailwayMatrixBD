@@ -53,11 +53,6 @@ export default defineConfig(async () => ({
           });
         },
       },
-      "/github-raw": {
-        target: "https://raw.githubusercontent.com",
-        changeOrigin: true,
-        rewrite: (path) => path.replace(/^\/github-raw/, ""),
-      },
     },
   },
 }));
