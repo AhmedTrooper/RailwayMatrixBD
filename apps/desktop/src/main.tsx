@@ -7,6 +7,27 @@ import UpdatePage from "./routes/Update";
 import { HeroUIProvider, ToastProvider } from "@heroui/react";
 import "@fontsource-variable/inter";
 
+const dismissBootSplash = () => {
+  const splash = document.getElementById("boot-splash");
+  if (!splash) return;
+
+  const prefersReducedMotion =
+    typeof window !== "undefined" &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  if (prefersReducedMotion) {
+    splash.remove();
+    return;
+  }
+
+  requestAnimationFrame(() => {
+    requestAnimationFrame(() => {
+      splash.classList.add("is-hidden");
+      window.setTimeout(() => splash.remove(), 240);
+    });
+  });
+};
+
 ReactDOM.createRoot(document.getElementById("root") as HTMLElement).render(
   <React.StrictMode>
     <HeroUIProvider>
@@ -31,3 +52,5 @@ ReactDOM.createRoot(document.getElementById("root") as HTMLElement).render(
     </HeroUIProvider>
   </React.StrictMode>
 );
+
+dismissBootSplash();
