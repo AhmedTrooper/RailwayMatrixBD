@@ -266,6 +266,7 @@ export default function SegmentedRoute() {
                 onSelectSegment={setSelectedSegmentIndex}
               />
               <SegmentedRouteList
+                trainName={userTrainName}
                 segments={result.segments}
                 selectedSegmentIndex={selectedSegmentIndex}
                 onSelectSegment={setSelectedSegmentIndex}

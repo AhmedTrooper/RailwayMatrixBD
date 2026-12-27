@@ -1,7 +1,7 @@
 import { Alert } from "@heroui/alert";
 export default function UserTrainListEmptyAlert() {
   return (
-    <div className="sm:col-span-2 grid sm:grid-cols-2 gap-3 mt-2 w-full">
+    <div className="grid sm:grid-cols-2 gap-3 mt-2 w-full">
       <Alert
         variant="bordered"
         color="danger"

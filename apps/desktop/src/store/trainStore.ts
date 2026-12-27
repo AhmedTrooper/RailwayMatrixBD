@@ -224,9 +224,21 @@ export const useTrainStore = create<UserTrainStore>((set, get) => ({
           return;
         }
 
-        const trains = (responseObject?.data?.trains || []).map((train: any) =>
-          String(train?.trip_number || "").trim()
-        );
+        const rawTrains = responseObject?.data?.trains;
+        if (!Array.isArray(rawTrains)) {
+          addToast({
+            title: "Unexpected response",
+            description:
+              "Server returned an invalid train list. Refresh session credentials or try again.",
+            color: "danger",
+            timeout: 5000,
+          });
+          return;
+        }
+
+        const trains = rawTrains
+          .map((train: any) => String(train?.trip_number || "").trim())
+          .filter(Boolean);
 
         // Cache ALL returned trains immediately so direct search (A -> K) takes 0 extra calls.
         const parsed = await parseAndCacheTripsPayload(
@@ -264,6 +276,7 @@ export const useTrainStore = create<UserTrainStore>((set, get) => ({
 
         set({
           userTrainList: trains,
+          hasTrainBeenSearchedOnce: true,
           lastRecommendations: parsed.recommendations,
           discoveredParentDates: nextParentDates,
         });
@@ -506,7 +519,7 @@ export const useTrainStore = create<UserTrainStore>((set, get) => ({
         userTrainList: [],
         lastRecommendations: [],
         isTrainFetchingLoading: true,
-        hasTrainBeenSearchedOnce: true,
+        hasTrainBeenSearchedOnce: false,
       });
 
       addToast({

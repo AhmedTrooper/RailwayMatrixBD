@@ -1,12 +1,13 @@
 import { Card, CardBody, CardHeader } from "@heroui/card";
 import { Button } from "@heroui/react";
 import clsx from "clsx";
-import { ArrowRight, CalendarClock, ExternalLink } from "lucide-react";
+import { ArrowRight, CalendarClock, ExternalLink, TrainFront } from "lucide-react";
 import { openExternalUrl } from "@/utils/http";
 import { isoToRailwayDate } from "@/utils/journeyDates";
 import { RouteSegmentResult } from "@/utils/routeSearchEngine";
 
 interface SegmentedRouteListProps {
+  trainName: string | null;
   segments: RouteSegmentResult[];
   selectedSegmentIndex: number | null;
   onSelectSegment: (idx: number | null) => void;
@@ -27,6 +28,7 @@ const BADGE_COLORS = [
 ];
 
 export default function SegmentedRouteList({
+  trainName,
   segments,
   selectedSegmentIndex,
   onSelectSegment,
@@ -52,12 +54,17 @@ export default function SegmentedRouteList({
               ? "Overnight date split detected:"
               : "Before completing payment:"}
           </span>{" "}
-          Verify each ticket&apos;s exact{" "}
-          <span className="font-semibold text-amber-100">
-            journey date, AM/PM departure, train number, and From → To portion
+          eTicket opens <span className="font-semibold text-amber-100">all trains</span>{" "}
+          for each station pair &amp; date — scroll to{" "}
+          <span className="font-semibold text-sky-200">
+            {trainName || "your chosen train"}
           </span>{" "}
-          on the official eTicket page so you don&apos;t accidentally book
-          another day&apos;s run or the wrong segment.
+          and verify the exact{" "}
+          <span className="font-semibold text-amber-100">
+            journey date, AM/PM departure, and From → To portion
+          </span>{" "}
+          so you don&apos;t accidentally book another train, another day&apos;s
+          run, or the wrong segment.
         </p>
       </div>
 
@@ -113,6 +120,12 @@ export default function SegmentedRouteList({
               </div>
 
               <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
+                {trainName && (
+                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-blue-500/12 border border-blue-400/30 text-sky-200 font-semibold max-w-full truncate">
+                    <TrainFront size={11} className="shrink-0" />
+                    <span className="truncate">{trainName}</span>
+                  </span>
+                )}
                 <span className="px-2 py-0.5 rounded bg-rail-raised border border-slate-700/80 text-rail-muted font-medium tabular-nums">
                   {apiDate}
                 </span>

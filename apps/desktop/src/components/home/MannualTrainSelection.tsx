@@ -92,8 +92,10 @@ export default function MannualTrainSelection() {
       selectedKey={selectedKey === undefined ? null : String(selectedKey)}
       onSelectionChange={(key) => {
         if (key === null) {
-          setUserTrainName(null);
-          setUserTrainModel(null);
+          if (selectedKey !== undefined) {
+            setUserTrainName(null);
+            setUserTrainModel(null);
+          }
           return;
         }
         if (isBoundaryKey(key)) return;
