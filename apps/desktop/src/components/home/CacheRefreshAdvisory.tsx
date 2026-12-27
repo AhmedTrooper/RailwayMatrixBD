@@ -38,27 +38,32 @@ export default function CacheRefreshAdvisory({
       role="note"
       data-testid="cache-refresh-advisory"
       className={clsx(
-        "w-full min-w-0 rounded-xl border px-3.5 py-3 grid grid-cols-1 lg:grid-cols-2 gap-3 text-xs",
+        "w-full min-w-0 rounded-lg border px-3 py-2.5 grid grid-cols-1 xl:grid-cols-2 gap-2.5 text-xs",
         isStale5Min
-          ? "border-amber-400/45 bg-amber-500/12 text-amber-100"
-          : "border-sky-400/30 bg-blue-500/10 text-sky-100"
+          ? "border-nord-yellow/40 bg-nord-yellow/10 text-rail-ink"
+          : "border-rail-border bg-rail-surface text-rail-ink"
       )}
     >
       {/* 1. 10-minute route cache & 5-minute Force Refresh guidance */}
-      <div className="flex flex-wrap items-start justify-between gap-2.5 min-w-0">
-        <div className="flex items-start gap-2.5 min-w-0 flex-1">
+      <div className="flex flex-wrap items-start justify-between gap-2 min-w-0">
+        <div className="flex items-start gap-2 min-w-0 flex-1">
           <span
             className={clsx(
-              "mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-md border",
+              "mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded border",
               isStale5Min
-                ? "border-amber-400/40 bg-amber-500/15 text-amber-300"
-                : "border-sky-400/30 bg-blue-500/15 text-sky-300"
+                ? "border-nord-yellow/40 bg-nord-yellow/15 text-nord-yellow"
+                : "border-nord-frost/35 bg-nord-ocean/20 text-nord-frost"
             )}
           >
-            {isStale5Min ? <AlertTriangle size={14} /> : <Info size={14} />}
+            {isStale5Min ? <AlertTriangle size={12} /> : <Info size={12} />}
           </span>
           <div className="min-w-0 space-y-0.5 break-words">
-            <p className="font-semibold leading-snug">
+            <p
+              className={clsx(
+                "text-[11px] font-semibold leading-snug",
+                isStale5Min ? "text-nord-yellow" : "text-rail-ink"
+              )}
+            >
               {isStale5Min
                 ? `Force Refresh Recommended (cached ${ageMinutes}m ago — over 5 minutes)`
                 : "10-Minute Route Cache · Force Refresh Tip"}
@@ -66,7 +71,7 @@ export default function CacheRefreshAdvisory({
             <p
               className={clsx(
                 "text-[11px] leading-relaxed",
-                isStale5Min ? "text-amber-100/90" : "text-rail-muted"
+                isStale5Min ? "text-rail-muted" : "text-rail-subtle"
               )}
             >
               {isStale5Min
@@ -80,8 +85,8 @@ export default function CacheRefreshAdvisory({
           <Button
             size="sm"
             variant="bordered"
-            className="shrink-0 font-semibold border-amber-400/45 bg-amber-500/15 text-amber-100 hover:bg-amber-500/25"
-            startContent={<RefreshCw size={13} />}
+            className="h-7 shrink-0 rounded-md text-[11px] font-semibold border-nord-yellow/45 bg-nord-yellow/15 text-nord-yellow hover:bg-nord-yellow/25"
+            startContent={<RefreshCw size={12} />}
             isDisabled={!canForceRefresh}
             onPress={onForceRefresh}
           >
@@ -94,25 +99,25 @@ export default function CacheRefreshAdvisory({
       <div
         data-testid="date-verification-advisory"
         className={clsx(
-          "flex items-start gap-2.5 min-w-0 border-t pt-2.5 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-3.5",
-          isStale5Min ? "border-amber-400/30" : "border-sky-400/20"
+          "flex items-start gap-2 min-w-0 border-t pt-2.5 xl:border-t-0 xl:border-l xl:pt-0 xl:pl-3",
+          isStale5Min ? "border-nord-yellow/25" : "border-rail-border"
         )}
       >
-        <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-md border border-amber-400/40 bg-amber-500/15 text-amber-300">
-          <CalendarClock size={14} />
+        <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded border border-nord-yellow/35 bg-nord-yellow/12 text-nord-yellow">
+          <CalendarClock size={12} />
         </span>
         <div className="min-w-0 space-y-0.5 break-words">
-          <p className="font-semibold leading-snug text-amber-100">
+          <p className="text-[11px] font-semibold leading-snug text-nord-yellow">
             Verify Date, AM/PM &amp; Journey Portion Before Buying
           </p>
-          <p className="text-[11px] leading-relaxed text-rail-muted">
+          <p className="text-[11px] leading-relaxed text-rail-subtle">
             Although we try our best to keep overnight and split-segment dates
             logical, always verify the{" "}
-            <span className="font-medium text-amber-200">
+            <span className="font-medium text-nord-yellow">
               exact date, AM/PM time, train number, and From → To portion
             </span>{" "}
             on the official site before paying.{" "}
-            <span className="font-medium text-amber-200/95">
+            <span className="font-medium text-nord-yellow">
               What can happen:
             </span>{" "}
             on late-night or midnight-crossing trains, a 1-day shift

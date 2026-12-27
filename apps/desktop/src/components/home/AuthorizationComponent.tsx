@@ -1,10 +1,12 @@
+import { useState } from "react";
 import { useAuthorizationStore } from "@/store/AuthorizationStore";
 import { Card, CardBody, CardHeader } from "@heroui/card";
-import { Button, Input } from "@heroui/react";
+import { addToast, Button, Input } from "@heroui/react";
 import { readText } from "@tauri-apps/plugin-clipboard-manager";
-import { ClipboardPaste, KeyRound, Trash2 } from "lucide-react";
+import { ClipboardPaste, Database, KeyRound, Trash2 } from "lucide-react";
 import clsx from "clsx";
 import { isTauriRuntime } from "@/utils/http";
+import { clearSeatCache } from "@/utils/seatCacheDb";
 
 type AuthorizationComponentProps = {
   embedded?: boolean;
@@ -20,6 +22,7 @@ export default function AuthorizationComponent({
   const uudid = useAuthorizationStore((state) => state.uudid);
   const setUUDId = useAuthorizationStore((state) => state.setUUDId);
   const resetAuthData = useAuthorizationStore((state) => state.resetAuthData);
+  const [clearingCache, setClearingCache] = useState(false);
 
   const allSet = Boolean(token && ssdk && uudid);
 
@@ -36,6 +39,22 @@ export default function AuthorizationComponent({
     }
   };
 
+  const handleClearSeatCache = async () => {
+    if (clearingCache) return;
+    setClearingCache(true);
+    try {
+      await clearSeatCache();
+      addToast({
+        title: "Seat cache cleared",
+        description: "Next search will fetch live seat counts.",
+        color: "success",
+        timeout: 2000,
+      });
+    } finally {
+      setClearingCache(false);
+    }
+  };
+
   const fields = [
     { label: "Token", value: token ?? "", setter: setToken, key: "token" },
     { label: "SSDK", value: ssdk ?? "", setter: setSSDK, key: "ssdk" },
@@ -45,10 +64,10 @@ export default function AuthorizationComponent({
   const statusBadge = (
     <span
       className={clsx(
-        "px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wide whitespace-nowrap",
+        "px-1.5 py-0.5 rounded text-[10px] font-semibold uppercase tracking-wider whitespace-nowrap",
         allSet
-          ? "bg-emerald-500/15 text-emerald-300 border border-emerald-400/30"
-          : "bg-amber-500/15 text-amber-300 border border-amber-400/30"
+          ? "bg-nord-green/15 text-nord-green border border-nord-green/30"
+          : "bg-nord-yellow/15 text-nord-yellow border border-nord-yellow/35"
       )}
     >
       {allSet ? "Ready" : "Required"}
@@ -68,9 +87,9 @@ export default function AuthorizationComponent({
           onChange={(e) => field.setter(e.target.value)}
           classNames={{
             inputWrapper:
-              "bg-rail-raised/90 border-rail-input hover:border-rail-border-strong group-data-[focus=true]:border-blue-400",
-            label: "text-rail-muted",
-            input: "text-rail-ink",
+              "bg-rail-raised border-rail-input hover:border-rail-border-strong group-data-[focus=true]:border-nord-frost rounded-md",
+            label: "!text-rail-muted text-[11px]",
+            input: "text-rail-ink text-xs",
           }}
           endContent={
             <Button
@@ -80,21 +99,21 @@ export default function AuthorizationComponent({
               aria-label={`Paste ${field.label}`}
               onPress={() => handlePaste(field.setter)}
             >
-              <ClipboardPaste size={15} className="text-rail-muted" />
+              <ClipboardPaste size={14} className="text-rail-muted" />
             </Button>
           }
         />
       ))}
 
       {!allSet && (
-        <p className="text-[11px] leading-relaxed text-amber-200 bg-amber-500/10 border border-amber-400/30 rounded-lg px-2.5 py-2">
+        <p className="text-[11px] leading-relaxed text-nord-yellow bg-nord-yellow/10 border border-nord-yellow/30 rounded-md px-2.5 py-2">
           Copy <strong>Token</strong>, <strong>SSDK</strong> (x-device-key), and{" "}
           <strong>UUDID</strong> (x-device-id) from eticket.railway.gov.bd local
           storage.
         </p>
       )}
 
-      <div className="flex flex-wrap items-center gap-2 text-[11px] text-rail-muted">
+      <div className="flex flex-wrap items-center gap-1.5 text-[11px] text-rail-muted">
         {[
           { name: "Token", ok: Boolean(token) },
           { name: "SSDK", ok: Boolean(ssdk) },
@@ -102,12 +121,12 @@ export default function AuthorizationComponent({
         ].map((item) => (
           <span
             key={item.name}
-            className="inline-flex items-center gap-1.5 rounded-md bg-rail-canvas/80 border border-slate-800 px-2 py-0.5 text-rail-muted"
+            className="inline-flex items-center gap-1.5 rounded bg-rail-canvas border border-rail-border px-2 py-0.5 text-rail-muted"
           >
             <span
               className={clsx(
                 "h-1.5 w-1.5 rounded-full",
-                item.ok ? "bg-emerald-400" : "bg-slate-600"
+                item.ok ? "bg-nord-green" : "bg-rail-border-strong"
               )}
             />
             {item.name}
@@ -118,21 +137,44 @@ export default function AuthorizationComponent({
       <Button
         variant="bordered"
         size="sm"
-        className="w-full font-semibold border-rose-400/30 bg-rose-500/10 hover:bg-rose-500/20 text-rose-200"
-        startContent={<Trash2 size={14} />}
+        className="w-full h-8 text-xs font-medium rounded-md border-nord-red/40 bg-nord-red/12 hover:bg-nord-red/22 text-rail-ink"
+        startContent={<Trash2 size={13} className="text-nord-red" />}
         onPress={resetAuthData}
       >
-        Clear All Data
+        Clear Credentials
       </Button>
+
+      <div className="pt-2.5 mt-1 border-t border-rail-border grid gap-2">
+        <div className="flex items-center justify-between gap-2 text-[10px] font-semibold uppercase tracking-wider text-rail-subtle">
+          <span className="inline-flex items-center gap-1.5">
+            <Database size={11} className="text-nord-frost" />
+            Local Seat Cache
+          </span>
+          <span className="text-rail-muted font-medium normal-case">
+            10m TTL
+          </span>
+        </div>
+        <Button
+          variant="bordered"
+          size="sm"
+          isLoading={clearingCache}
+          isDisabled={clearingCache}
+          className="w-full h-8 text-xs font-medium rounded-md rail-btn-secondary"
+          startContent={!clearingCache ? <Database size={13} /> : undefined}
+          onPress={handleClearSeatCache}
+        >
+          Clear Seat Cache
+        </Button>
+      </div>
     </>
   );
 
   if (embedded) {
     return (
-      <div className="grid gap-3 min-w-0">
+      <div className="grid gap-2.5 min-w-0">
         <div className="flex items-center justify-between gap-2">
-          <span className="text-[11px] font-medium text-rail-subtle uppercase tracking-wider">
-            Status
+          <span className="text-[10px] font-semibold text-rail-subtle uppercase tracking-wider">
+            Auth Status
           </span>
           {statusBadge}
         </div>
@@ -142,20 +184,18 @@ export default function AuthorizationComponent({
   }
 
   return (
-    <Card className="w-full min-w-0 rail-card">
-      <CardHeader className="flex flex-wrap items-center justify-between gap-2 px-3 sm:px-4 pt-3 sm:pt-4 pb-2 border-b border-slate-800/80">
+    <Card className="w-full min-w-0 rail-card rounded-lg">
+      <CardHeader className="flex flex-wrap items-center justify-between gap-2 px-3 pt-3 pb-2 border-b border-rail-border">
         <div className="flex items-center gap-2 min-w-0">
-          <span className="w-6 h-6 rounded-md bg-gradient-to-br from-blue-500/25 to-cyan-500/20 border border-blue-400/30 flex items-center justify-center text-sky-300 shrink-0">
-            <KeyRound size={13} />
-          </span>
-          <h2 className="text-sm sm:text-base font-bold text-rail-ink truncate">
+          <KeyRound size={14} className="text-nord-frost shrink-0" />
+          <h2 className="text-xs font-semibold text-rail-ink truncate">
             Session Credentials
           </h2>
         </div>
         {statusBadge}
       </CardHeader>
 
-      <CardBody className="grid gap-3 p-3 sm:p-4">{formContent}</CardBody>
+      <CardBody className="grid gap-2.5 p-3">{formContent}</CardBody>
     </Card>
   );
 }

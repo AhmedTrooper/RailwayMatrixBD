@@ -1,4 +1,3 @@
-import { Card, CardBody, CardHeader } from "@heroui/card";
 import clsx from "clsx";
 import { useRouteSearchStore } from "@/store/routeSearchStore";
 import { useTrainStore } from "@/store/trainStore";
@@ -60,28 +59,28 @@ export default function RouteInformation() {
   const totalDuration = formatDuration(trainInformaton?.total_duration);
 
   return (
-    <Card className="w-full min-w-0 rail-card rounded-2xl">
-      <CardHeader className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 border-b border-slate-800/80">
-        <span className="font-bold text-sm sm:text-base text-rail-ink">
-          Full Train Route
+    <div className="w-full min-w-0 rounded-lg border border-rail-border bg-rail-surface overflow-hidden">
+      <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 border-b border-rail-border bg-rail-chrome/65">
+        <span className="font-semibold text-xs text-rail-ink">
+          Full Stop Timeline
         </span>
-        <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
-          <span className="px-2 py-0.5 rounded-full bg-blue-500/15 border border-blue-400/30 text-sky-300 font-semibold">
+        <div className="flex flex-wrap items-center gap-1 text-[10px]">
+          <span className="px-1.5 py-0.5 rounded bg-nord-ocean/25 border border-nord-frost/30 text-nord-frost font-semibold">
             {len} stops
           </span>
           {totalDuration && (
-            <span className="px-2 py-0.5 rounded-full bg-rail-raised border border-slate-700/80 text-rail-muted font-medium tabular-nums">
-              {totalDuration} total
+            <span className="px-1.5 py-0.5 rounded bg-rail-raised border border-rail-border text-rail-muted font-medium tabular-nums">
+              {totalDuration}
             </span>
           )}
         </div>
-      </CardHeader>
+      </div>
 
-      <CardBody className="p-0">
-        <div className="px-4 py-1 text-[10px] font-semibold uppercase tracking-wider text-rail-subtle border-b border-slate-800/80 bg-rail-chrome/65">
+      <div className="p-0">
+        <div className="px-3 py-1 text-[10px] font-semibold uppercase tracking-wider text-rail-subtle border-b border-rail-border bg-rail-chrome/75 select-none">
           ▲ Start of route
         </div>
-        <ul className="max-h-[min(420px,58vh)] overflow-y-auto px-4 py-2">
+        <ul className="max-h-[min(360px,46vh)] overflow-y-auto px-3 py-1.5">
           {userTrainRouteInformationList.map((route, index) => {
             const isFirst = index === 0;
             const isLast = index === len - 1;
@@ -113,22 +112,22 @@ export default function RouteInformation() {
                       isFirst
                         ? "bg-transparent"
                         : upperLineHighlighted
-                        ? "bg-gradient-to-b from-blue-500 to-cyan-400"
-                        : "bg-slate-700"
+                        ? "bg-gradient-to-b from-nord-ocean to-nord-frost"
+                        : "bg-rail-border-strong"
                     )}
                   />
                   <div
                     className={clsx(
                       "w-3 h-3 rounded-full border-2 shrink-0",
                       isFirst
-                        ? "bg-blue-500 border-sky-300"
+                        ? "bg-nord-ocean border-nord-frost"
                         : isLast
-                        ? "bg-emerald-500 border-emerald-200"
+                        ? "bg-nord-green border-rail-ink"
                         : isSelectedStart || isSelectedEnd
-                        ? "bg-cyan-400 border-cyan-100 ring-2 ring-cyan-400/35"
+                        ? "bg-nord-frost border-rail-ink ring-2 ring-nord-frost/35"
                         : inSelectedRange
-                        ? "bg-rail-surface border-blue-400"
-                        : "bg-rail-surface border-slate-500"
+                        ? "bg-rail-surface border-nord-ice"
+                        : "bg-rail-surface border-rail-border-strong"
                     )}
                   />
                   <div
@@ -137,8 +136,8 @@ export default function RouteInformation() {
                       isLast
                         ? "bg-transparent"
                         : lowerLineHighlighted
-                        ? "bg-gradient-to-b from-blue-500 to-cyan-400"
-                        : "bg-slate-700"
+                        ? "bg-gradient-to-b from-nord-ocean to-nord-frost"
+                        : "bg-rail-border-strong"
                     )}
                   />
                 </div>
@@ -147,7 +146,7 @@ export default function RouteInformation() {
                 <div
                   className={clsx(
                     "flex-1 min-w-0 flex flex-wrap items-center justify-between gap-1.5 sm:gap-2 py-2",
-                    !isLast && "border-b border-slate-800/70"
+                    !isLast && "border-b border-rail-border/75"
                   )}
                 >
                   <div className="flex flex-wrap items-center gap-1.5 min-w-0">
@@ -166,27 +165,27 @@ export default function RouteInformation() {
                     </span>
 
                     {isFirst && (
-                      <span className="px-1.5 py-0.5 text-[10px] font-bold rounded bg-blue-500/20 border border-blue-400/30 text-sky-200">
+                      <span className="px-1.5 py-0.5 text-[10px] font-bold rounded bg-nord-ocean/25 border border-nord-frost/35 text-nord-frost">
                         Origin
                       </span>
                     )}
                     {isLast && (
-                      <span className="px-1.5 py-0.5 text-[10px] font-bold rounded bg-emerald-500/15 border border-emerald-400/30 text-emerald-200">
+                      <span className="px-1.5 py-0.5 text-[10px] font-bold rounded bg-nord-green/15 border border-nord-green/35 text-nord-green">
                         Terminus
                       </span>
                     )}
                     {isSelectedStart && (
-                      <span className="px-1.5 py-0.5 text-[10px] font-bold rounded bg-cyan-500/15 border border-cyan-400/30 text-cyan-200">
+                      <span className="px-1.5 py-0.5 text-[10px] font-bold rounded bg-nord-teal/15 border border-nord-teal/35 text-nord-teal">
                         Selected Start
                       </span>
                     )}
                     {isSelectedEnd && (
-                      <span className="px-1.5 py-0.5 text-[10px] font-bold rounded bg-cyan-500/15 border border-cyan-400/30 text-cyan-200">
+                      <span className="px-1.5 py-0.5 text-[10px] font-bold rounded bg-nord-teal/15 border border-nord-teal/35 text-nord-teal">
                         Selected Dest
                       </span>
                     )}
                     {dayOffset > 0 && (
-                      <span className="px-1.5 py-0.5 text-[10px] font-bold rounded bg-amber-500/15 border border-amber-400/30 text-amber-200">
+                      <span className="px-1.5 py-0.5 text-[10px] font-bold rounded bg-nord-yellow/15 border border-nord-yellow/35 text-nord-yellow">
                         +{dayOffset}d
                       </span>
                     )}
@@ -194,22 +193,22 @@ export default function RouteInformation() {
 
                   <div className="flex flex-wrap items-center gap-1 text-[11px] tabular-nums">
                     {arr && (
-                      <span className="px-1.5 py-0.5 rounded bg-emerald-500/12 border border-emerald-400/25 text-emerald-200">
+                      <span className="px-1.5 py-0.5 rounded bg-nord-green/12 border border-nord-green/30 text-nord-green">
                         Arr {arr}
                       </span>
                     )}
                     {dep && (
-                      <span className="px-1.5 py-0.5 rounded bg-blue-500/15 border border-blue-400/25 text-sky-200">
+                      <span className="px-1.5 py-0.5 rounded bg-nord-ocean/20 border border-nord-ice/35 text-nord-frost">
                         Dep {dep}
                       </span>
                     )}
                     {halt && (
-                      <span className="px-1.5 py-0.5 rounded bg-rail-raised border border-slate-700/70 text-rail-muted">
+                      <span className="px-1.5 py-0.5 rounded bg-rail-raised border border-rail-border-strong text-rail-muted">
                         {halt}
                       </span>
                     )}
                     {duration && (
-                      <span className="px-1.5 py-0.5 rounded bg-rail-raised border border-slate-700/70 text-rail-muted">
+                      <span className="px-1.5 py-0.5 rounded bg-rail-raised border border-rail-border-strong text-rail-muted">
                         +{duration}
                       </span>
                     )}
@@ -219,10 +218,10 @@ export default function RouteInformation() {
             );
           })}
         </ul>
-        <div className="px-4 py-1 text-[10px] font-semibold uppercase tracking-wider text-rail-subtle border-t border-slate-800/80 bg-rail-chrome/65">
+        <div className="px-3 py-1 text-[10px] font-semibold uppercase tracking-wider text-rail-subtle border-t border-rail-border bg-rail-chrome/75 select-none">
           ▼ End of route
         </div>
-      </CardBody>
-    </Card>
+      </div>
+    </div>
   );
 }

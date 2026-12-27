@@ -48,7 +48,7 @@ export const AUTOCOMPLETE_POPOVER_PROPS = {
   motionProps: POPOVER_FAST_MOTION_PROPS,
   classNames: {
     content:
-      "max-w-[calc(100vw-16px)] bg-[#0f172a] border border-slate-700/90 text-rail-ink shadow-2xl overflow-hidden p-1",
+      "max-w-[calc(100vw-16px)] bg-rail-popover border border-rail-border-strong text-rail-ink shadow-xl overflow-hidden p-1 rounded-lg",
   },
 };
 
@@ -59,7 +59,7 @@ export const AUTOCOMPLETE_LISTBOX_PROPS = {
     list: "gap-1 py-0.5",
   },
   itemClasses: {
-    base: "rounded-md text-rail-ink data-[hover=true]:bg-rail-hover data-[hover=true]:text-rail-ink data-[selectable=true]:focus:bg-rail-hover data-[selected=true]:bg-rail-active data-[selected=true]:text-sky-300",
+    base: "rounded-md text-rail-ink data-[hover=true]:bg-rail-hover data-[hover=true]:text-rail-ink data-[selectable=true]:focus:bg-rail-hover data-[selected=true]:bg-rail-active data-[selected=true]:text-nord-frost",
   },
 };
 
@@ -67,16 +67,16 @@ export const AUTOCOMPLETE_LISTBOX_VIRTUALIZED_PROPS = {
   disableAnimation: true,
   className: "p-0.5",
   itemClasses: {
-    base: "rounded-md text-rail-ink data-[hover=true]:bg-rail-hover data-[hover=true]:text-rail-ink data-[selectable=true]:focus:bg-rail-hover data-[selected=true]:bg-rail-active data-[selected=true]:text-sky-300",
+    base: "rounded-md text-rail-ink data-[hover=true]:bg-rail-hover data-[hover=true]:text-rail-ink data-[selectable=true]:focus:bg-rail-hover data-[selected=true]:bg-rail-active data-[selected=true]:text-nord-frost",
   },
 };
 
 export const AUTOCOMPLETE_INPUT_PROPS = {
   classNames: {
-    label: "pr-7 truncate max-w-full text-rail-muted",
+    label: "pr-7 truncate max-w-full !text-rail-muted text-[11px]",
     inputWrapper:
-      "bg-rail-raised/90 border-rail-input hover:border-rail-border-strong group-data-[focus=true]:border-blue-400",
-    input: "text-rail-ink placeholder:text-rail-subtle",
+      "bg-rail-raised border-rail-input hover:border-rail-border-strong group-data-[focus=true]:border-nord-frost rounded-md",
+    input: "text-rail-ink placeholder:text-rail-subtle text-xs",
   },
 };
 
@@ -87,6 +87,13 @@ export const AUTOCOMPLETE_SCROLL_SHADOW_VIRTUALIZED_PROPS = {
 
 export const AUTOCOMPLETE_VIRTUALIZED_CLASSNAMES = {
   listboxWrapper: "!max-h-none !overflow-visible",
+  selectorButton: "text-rail-muted hover:text-rail-ink",
+  clearButton: "text-rail-muted hover:text-rail-ink",
+};
+
+export const AUTOCOMPLETE_FLOW_CLASSNAMES = {
+  selectorButton: "text-rail-muted hover:text-rail-ink",
+  clearButton: "text-rail-muted hover:text-rail-ink",
 };
 
 export const AUTOCOMPLETE_SCROLL_SHADOW_FLOW_PROPS = {
@@ -95,10 +102,10 @@ export const AUTOCOMPLETE_SCROLL_SHADOW_FLOW_PROPS = {
 };
 
 export const BOUNDARY_ITEM_CLASS_VIRTUALIZED_TOP =
-  "pointer-events-none select-none whitespace-nowrap truncate text-[11px] font-semibold uppercase tracking-wider text-rail-subtle !h-[28px] mt-[2px] mb-[10px] px-2 border-b border-slate-800 opacity-95";
+  "pointer-events-none select-none whitespace-nowrap truncate text-[11px] font-semibold uppercase tracking-wider text-rail-subtle !h-[28px] mt-[2px] mb-[10px] px-2 border-b border-rail-border opacity-95";
 
 export const BOUNDARY_ITEM_CLASS_VIRTUALIZED_BOTTOM =
-  "pointer-events-none select-none whitespace-nowrap truncate text-[11px] font-semibold uppercase tracking-wider text-rail-subtle !h-[28px] mt-[10px] mb-[2px] px-2 border-t border-slate-800 opacity-95";
+  "pointer-events-none select-none whitespace-nowrap truncate text-[11px] font-semibold uppercase tracking-wider text-rail-subtle !h-[28px] mt-[10px] mb-[2px] px-2 border-t border-rail-border opacity-95";
 
 export const BOUNDARY_ITEM_CLASSNAMES = {
   title: "truncate whitespace-nowrap leading-none",

@@ -37,14 +37,31 @@ export default function DatePickerComponent() {
       label="Journey Date"
       classNames={{
         inputWrapper:
-          "bg-rail-raised/90 border-rail-input hover:border-rail-border-strong focus-within:border-blue-400",
-        label: "text-rail-muted",
+          "bg-rail-raised border-rail-input hover:border-rail-border-strong focus-within:border-nord-frost rounded-md",
+        label: "!text-rail-muted text-[11px]",
+        segment:
+          "text-rail-ink data-[editable=false]:text-rail-subtle data-[placeholder=true]:text-rail-subtle",
+        selectorButton: "text-rail-muted hover:text-rail-ink",
+        selectorIcon: "text-rail-muted",
+      }}
+      calendarProps={{
+        classNames: {
+          base: "bg-rail-popover text-rail-ink shadow-none",
+          headerWrapper: "bg-rail-popover pt-3 pb-2",
+          title: "text-rail-ink font-semibold",
+          prevButton: "text-rail-muted hover:text-rail-ink hover:bg-rail-hover",
+          nextButton: "text-rail-muted hover:text-rail-ink hover:bg-rail-hover",
+          gridHeader: "bg-rail-popover border-b border-rail-border shadow-none",
+          gridHeaderCell: "text-rail-subtle font-semibold",
+          cellButton:
+            "text-rail-ink data-[hover=true]:bg-rail-hover data-[hover=true]:text-rail-ink data-[selected=true]:bg-nord-ocean data-[selected=true]:text-rail-ink data-[disabled=true]:text-rail-subtle/50 data-[unavailable=true]:text-rail-subtle/50 data-[outside-month=true]:text-rail-subtle/45",
+        },
       }}
       popoverProps={{
         motionProps: POPOVER_FAST_MOTION_PROPS,
         classNames: {
           content:
-            "max-w-[calc(100vw-16px)] bg-[#0f172a] border border-slate-700/90 shadow-2xl",
+            "max-w-[calc(100vw-16px)] bg-rail-popover border border-rail-border-strong shadow-xl rounded-lg p-0 overflow-hidden",
         },
       }}
       //@ts-ignore

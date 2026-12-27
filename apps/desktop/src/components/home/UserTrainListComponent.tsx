@@ -9,23 +9,23 @@ export default function UserTrainListComponent() {
   const extractTrainModel = useTrainStore((state) => state.extractTrainModel);
 
   return (
-    <div className="w-full min-w-0 rounded-xl border border-slate-800 bg-rail-canvas/75 p-2.5 sm:p-3 grid gap-2">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-1.5 text-xs font-bold text-rail-ink">
-          <TrainFront size={14} className="text-sky-300 shrink-0" />
+    <div className="w-full min-w-0 rounded-lg border border-rail-border bg-rail-surface overflow-hidden grid">
+      <div className="flex flex-wrap items-center justify-between gap-2 px-2.5 py-1.5 border-b border-rail-border bg-rail-chrome/65 select-none">
+        <div className="flex items-center gap-1.5 text-[11px] font-semibold text-rail-ink">
+          <TrainFront size={12} className="text-nord-frost shrink-0" />
           <span>Available Trains ({userTrainList.length})</span>
         </div>
-        <span className="text-[10px] uppercase tracking-wider text-rail-subtle font-semibold">
+        <span className="text-[10px] text-rail-subtle">
           Click to select
         </span>
       </div>
 
-      <div className="max-h-52 overflow-y-auto rounded-lg border border-slate-800 bg-rail-canvas/70">
-        <div className="px-2.5 py-1.5 text-[10px] font-semibold uppercase tracking-wider text-rail-subtle bg-rail-raised/90 border-b border-slate-800 select-none">
+      <div className="max-h-48 overflow-y-auto bg-rail-canvas/85">
+        <div className="px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-rail-subtle bg-rail-chrome/75 border-b border-rail-border select-none">
           ▲ Start of trains
         </div>
 
-        <div className="p-1.5 space-y-1">
+        <div className="p-1 space-y-0.5">
           {userTrainList.map((train, index) => {
             const isSelected = userTrainName === train;
             const isFirst = index === 0;
@@ -39,31 +39,31 @@ export default function UserTrainListComponent() {
                   extractTrainModel(train);
                 }}
                 className={clsx(
-                  "w-full text-left px-2.5 py-2 rounded-md flex items-center justify-between gap-2 text-xs sm:text-sm transition-colors cursor-pointer",
+                  "w-full text-left px-2 py-1.5 rounded flex items-center justify-between gap-2 text-xs transition-colors cursor-pointer",
                   isSelected
-                    ? "bg-blue-500/15 border border-blue-400/35 text-sky-200 font-semibold"
-                    : "text-rail-ink hover:bg-rail-hover/85"
+                    ? "bg-nord-ocean/30 border border-nord-frost/40 text-rail-ink font-semibold"
+                    : "text-rail-ink hover:bg-rail-hover"
                 )}
               >
-                <span className="flex items-center gap-2 min-w-0">
+                <span className="flex items-center gap-1.5 min-w-0">
                   <span className="text-[10px] text-rail-subtle tabular-nums w-4 shrink-0">
                     {index + 1}.
                   </span>
                   <span className="truncate">{train}</span>
                 </span>
-                <span className="flex items-center gap-1.5 shrink-0 ml-2">
+                <span className="flex items-center gap-1 shrink-0 ml-1">
                   {isFirst && (
-                    <span className="text-[9px] px-1.5 py-0.5 rounded bg-rail-hover border border-slate-700 text-rail-muted uppercase font-semibold">
+                    <span className="text-[9px] px-1 py-0.5 rounded bg-rail-hover border border-rail-border-strong text-rail-muted uppercase font-semibold">
                       First
                     </span>
                   )}
                   {isLast && userTrainList.length > 1 && (
-                    <span className="text-[9px] px-1.5 py-0.5 rounded bg-rail-hover border border-slate-700 text-rail-muted uppercase font-semibold">
+                    <span className="text-[9px] px-1 py-0.5 rounded bg-rail-hover border border-rail-border-strong text-rail-muted uppercase font-semibold">
                       Last
                     </span>
                   )}
                   {isSelected && (
-                    <Check size={14} className="text-sky-300" />
+                    <Check size={13} className="text-nord-frost" />
                   )}
                 </span>
               </button>
@@ -71,7 +71,7 @@ export default function UserTrainListComponent() {
           })}
         </div>
 
-        <div className="px-2.5 py-1.5 text-[10px] font-semibold uppercase tracking-wider text-rail-subtle bg-rail-raised/90 border-t border-slate-800 select-none">
+        <div className="px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-rail-subtle bg-rail-chrome/75 border-t border-rail-border select-none">
           ▼ End of trains
         </div>
       </div>

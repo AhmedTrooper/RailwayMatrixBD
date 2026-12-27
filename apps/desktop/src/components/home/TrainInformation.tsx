@@ -1,5 +1,4 @@
 import { useEffect } from "react";
-import { Card, CardBody, CardHeader } from "@heroui/card";
 import { Clock, TrainFront } from "lucide-react";
 import { isEmpty } from "lodash";
 import { useTrainStore } from "@/store/trainStore";
@@ -31,35 +30,33 @@ export default function TrainInformation() {
   const duration = formatTotalDuration(trainInformaton.total_duration);
 
   return (
-    <Card className="w-full min-w-0 rail-card rounded-2xl">
-      <CardHeader className="flex flex-wrap items-center justify-between gap-2 px-4 pt-3.5 pb-2.5 border-b border-slate-800/80">
-        <div className="flex items-center gap-2 min-w-0">
-          <span className="w-7 h-7 rounded-lg bg-gradient-to-br from-blue-500/20 to-cyan-500/20 border border-blue-400/30 flex items-center justify-center text-sky-300 shrink-0">
-            <TrainFront size={14} />
-          </span>
-          <span className="font-bold text-sm sm:text-base text-rail-ink truncate">
+    <div className="w-full min-w-0 rounded-lg border border-rail-border bg-rail-surface overflow-hidden">
+      <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 border-b border-rail-border bg-rail-chrome/65">
+        <div className="flex items-center gap-1.5 min-w-0">
+          <TrainFront size={13} className="text-nord-frost shrink-0" />
+          <span className="font-semibold text-xs text-rail-ink truncate">
             {trainInformaton.train_name}
           </span>
         </div>
         {duration && (
-          <span className="inline-flex items-center gap-1 rounded-full bg-rail-raised border border-slate-700/80 px-2.5 py-0.5 text-[11px] font-medium text-rail-muted whitespace-nowrap tabular-nums">
-            <Clock size={12} />
+          <span className="inline-flex items-center gap-1 rounded bg-rail-raised border border-rail-border px-1.5 py-0.5 text-[10px] font-medium text-rail-muted whitespace-nowrap tabular-nums">
+            <Clock size={10} />
             {duration}
           </span>
         )}
-      </CardHeader>
+      </div>
 
-      <CardBody className="grid gap-3 p-4 text-xs">
+      <div className="grid gap-2.5 p-3 text-xs">
         {!isEmpty(trainInformaton.days) && (
-          <div className="grid gap-1.5">
-            <span className="text-[10px] font-semibold uppercase tracking-wider text-emerald-300">
+          <div className="grid gap-1">
+            <span className="text-[10px] font-semibold uppercase tracking-wider text-rail-subtle">
               Running Days
             </span>
-            <div className="flex flex-wrap gap-1.5">
+            <div className="flex flex-wrap gap-1">
               {trainInformaton.days.map((day, index) => (
                 <span
                   key={`${day}-${index}`}
-                  className="px-2 py-0.5 rounded-md border border-emerald-400/30 bg-emerald-500/15 text-emerald-200 font-semibold"
+                  className="px-1.5 py-0.5 rounded border border-nord-green/30 bg-nord-green/12 text-nord-green text-[10px] font-semibold"
                 >
                   {day}
                 </span>
@@ -68,20 +65,20 @@ export default function TrainInformation() {
           </div>
         )}
 
-        <div className="grid gap-1.5">
+        <div className="grid gap-1">
           <span
             className={`text-[10px] font-semibold uppercase tracking-wider ${
-              isEmpty(offDays) ? "text-emerald-300" : "text-rose-300"
+              isEmpty(offDays) ? "text-nord-green" : "text-nord-red"
             }`}
           >
             {isEmpty(offDays) ? "Runs Daily (No Off Day)" : "Off Day"}
           </span>
           {!isEmpty(offDays) && (
-            <div className="flex flex-wrap gap-1.5">
+            <div className="flex flex-wrap gap-1">
               {offDays.map((day, index) => (
                 <span
                   key={`${day}-${index}`}
-                  className="px-2 py-0.5 rounded-md border border-rose-400/30 bg-rose-500/15 text-rose-200 font-semibold"
+                  className="px-1.5 py-0.5 rounded border border-nord-red/35 bg-nord-red/12 text-nord-red text-[10px] font-semibold"
                 >
                   {day}
                 </span>
@@ -89,7 +86,7 @@ export default function TrainInformation() {
             </div>
           )}
         </div>
-      </CardBody>
-    </Card>
+      </div>
+    </div>
   );
 }

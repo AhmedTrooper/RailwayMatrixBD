@@ -19,12 +19,12 @@ export default function UpdatePage() {
     return (
       <div className="p-3 sm:p-6 flex justify-center">
         <Card className="w-full max-w-lg rail-card text-rail-ink">
-          <CardHeader className="flex items-center justify-between gap-2 font-bold text-base border-b border-slate-800/80">
+          <CardHeader className="flex items-center justify-between gap-2 font-bold text-base border-b border-rail-border">
             <span>Application Update</span>
             <Button
               size="sm"
               variant="bordered"
-              className="border-slate-700 text-rail-ink"
+              className="border-rail-border-strong text-rail-ink"
               startContent={<ArrowLeft size={14} />}
               onPress={() => navigate("/")}
             >
@@ -42,12 +42,12 @@ export default function UpdatePage() {
   return (
     <div className="p-3 sm:p-6 flex justify-center">
       <Card className="w-full max-w-lg rail-card text-rail-ink">
-        <CardHeader className="flex items-center justify-between gap-2 font-bold text-base border-b border-slate-800/80">
+        <CardHeader className="flex items-center justify-between gap-2 font-bold text-base border-b border-rail-border">
           <span>Update v{updateMetadata.version}</span>
           <Button
             size="sm"
             variant="bordered"
-            className="border-slate-700 text-rail-ink"
+            className="border-rail-border-strong text-rail-ink"
             startContent={<ArrowLeft size={14} />}
             onPress={() => navigate("/")}
           >
@@ -60,7 +60,7 @@ export default function UpdatePage() {
             <p>Release Date: {updateMetadata.release_date}</p>
           )}
           {!isEmpty(updateMetadata.features) && (
-            <div className="border p-3 border-slate-800/80 bg-rail-canvas/70 rounded-lg">
+            <div className="border p-3 border-rail-border bg-rail-canvas/70 rounded-lg">
               <p className="font-semibold text-rail-ink mb-1">Features</p>
               <ul className="list-disc pl-4 space-y-0.5 text-xs">
                 {updateMetadata.features.map((feature, index) => (
@@ -70,7 +70,7 @@ export default function UpdatePage() {
             </div>
           )}
           {!isEmpty(updateMetadata.fixed_errors) && (
-            <div className="border p-3 border-slate-800/80 bg-rail-canvas/70 rounded-lg">
+            <div className="border p-3 border-rail-border bg-rail-canvas/70 rounded-lg">
               <p className="font-semibold text-rail-ink mb-1">Fixed</p>
               <ul className="list-disc pl-4 space-y-0.5 text-xs">
                 {updateMetadata.fixed_errors.map((fxError, index) => (
@@ -91,7 +91,7 @@ export default function UpdatePage() {
             </div>
           )}
         </CardBody>
-        <CardFooter className="flex-col gap-2 items-start border-t border-slate-800/80">
+        <CardFooter className="flex-col gap-2 items-start border-t border-rail-border">
           {updateMetadata.notes && (
             <p className="text-xs text-rail-muted whitespace-pre-wrap">
               {updateMetadata.notes}
@@ -112,7 +112,7 @@ export default function UpdatePage() {
             <Button
               size="sm"
               variant="bordered"
-              className="w-full font-medium border-slate-700 text-rail-muted hover:text-rail-ink"
+              className="w-full font-medium border-rail-border-strong text-rail-muted hover:text-rail-ink"
               endContent={<ExternalLink size={13} />}
               onPress={() => void openExternalUrl(updateMetadata.release_url!)}
             >

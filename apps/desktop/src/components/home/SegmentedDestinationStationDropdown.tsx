@@ -4,6 +4,7 @@ import { useTrainStore } from "@/store/trainStore";
 import { useRouteSearchStore } from "@/store/routeSearchStore";
 import { normalizeCity } from "@/utils/seatCacheDb";
 import {
+  AUTOCOMPLETE_FLOW_CLASSNAMES,
   AUTOCOMPLETE_INPUT_PROPS,
   AUTOCOMPLETE_LISTBOX_PROPS,
   AUTOCOMPLETE_MAX_LISTBOX_HEIGHT,
@@ -80,6 +81,7 @@ export default function SegmentedDestinationStationDropdown() {
         bottomContent: renderListEnd(),
       }}
       scrollShadowProps={AUTOCOMPLETE_SCROLL_SHADOW_FLOW_PROPS}
+      classNames={AUTOCOMPLETE_FLOW_CLASSNAMES}
       selectedKey={selectedKey}
       onSelectionChange={(key) => {
         if (key === null) {
@@ -101,7 +103,7 @@ export default function SegmentedDestinationStationDropdown() {
           }
           endContent={
             item.badge ? (
-              <span className="shrink-0 ml-2 text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/15 border border-emerald-400/30 text-emerald-300 font-semibold whitespace-nowrap">
+              <span className="shrink-0 ml-2 text-[10px] px-1.5 py-0.5 rounded bg-nord-green/15 border border-nord-green/35 text-nord-green font-semibold whitespace-nowrap">
                 {item.badge}
               </span>
             ) : undefined

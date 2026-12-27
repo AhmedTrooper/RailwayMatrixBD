@@ -1,6 +1,5 @@
 import { addToast, Alert, Button } from "@heroui/react";
-import { Card, CardBody, CardHeader } from "@heroui/card";
-import { ArrowLeftRight, Compass, Route, Search } from "lucide-react";
+import { ArrowUpDown, Route, Search } from "lucide-react";
 import { isEmpty } from "lodash";
 import OriginStationDropDown from "./OriginStationDropdown";
 import DestinationStationDropDown from "./DestinationStationDropDown";
@@ -15,7 +14,6 @@ import MannualTrainSelection from "./MannualTrainSelection";
 import OnlyTrainSelectionError from "./OnlyTrainSelectionError";
 import ProperJourneyInformationAlert from "./ProperJourneyInformationAlert";
 import { useAuthorizationStore } from "@/store/AuthorizationStore";
-import { useLayoutStore } from "@/store/layoutStore";
 import { isLoadedRouteMatchingSelection } from "@/utils/routeSelection";
 
 export default function TrainForm() {
@@ -47,7 +45,6 @@ export default function TrainForm() {
   const setDestinationStation = useJourneyStore(
     (state) => state.setDestinationStation
   );
-  const sidebarOpen = useLayoutStore((state) => state.sidebarOpen);
   const userTrainName = useTrainStore((state) => state.userTrainName);
   const userTrainModel = useTrainStore((state) => state.userTrainModel);
   const routeList = useTrainStore((state) => state.routeList);
@@ -87,134 +84,112 @@ export default function TrainForm() {
   );
 
   return (
-    <Card className="w-full min-w-0 rail-card rounded-2xl">
-      <CardHeader className="flex items-center justify-between gap-2.5 px-4 sm:px-5 pt-4 pb-3 border-b border-slate-800/80">
-        <div className="flex items-center gap-2.5 min-w-0">
-          <span className="w-8 h-8 rounded-lg bg-gradient-to-br from-blue-500/20 to-cyan-500/20 border border-blue-400/30 flex items-center justify-center text-sky-300 shrink-0">
-            <Compass size={16} />
-          </span>
-          <div className="min-w-0">
-            <h2 className="text-sm sm:text-base font-bold text-rail-ink leading-tight truncate">
-              Trip &amp; Train Setup
-            </h2>
-            <p className="text-[11px] text-rail-subtle truncate">
-              Search trains by corridor or choose one manually
-            </p>
-          </div>
-        </div>
-      </CardHeader>
-
-      <CardBody className="grid gap-3.5 p-4 sm:p-5">
-        {/* Origin ⇄ Destination row */}
-        <div
-          className={
-            sidebarOpen
-              ? "grid grid-cols-1 xl:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2"
-              : "grid grid-cols-1 sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2"
-          }
-        >
-          <OriginStationDropDown />
-
+    <div className="w-full min-w-0 grid gap-3.5">
+      {/* Group 1: Corridor & Date (macOS native inset group) */}
+      <section className="grid gap-2 min-w-0">
+        <div className="flex items-center justify-between gap-2 px-0.5 select-none">
+          <h2 className="text-[11px] font-semibold uppercase tracking-wider text-rail-subtle">
+            Corridor &amp; Date
+          </h2>
           <button
             type="button"
             aria-label="Swap origin and destination"
             title="Swap origin and destination"
             onClick={handleSwapStations}
-            className="mx-auto flex h-9 w-9 items-center justify-center rounded-full border border-slate-700/80 bg-rail-raised text-rail-muted hover:border-sky-400/50 hover:bg-rail-hover hover:text-sky-200 transition-colors shrink-0 cursor-pointer"
+            className="inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[11px] font-medium text-rail-subtle hover:bg-rail-hover hover:text-rail-ink transition-colors cursor-pointer"
           >
-            <ArrowLeftRight size={15} />
+            <ArrowUpDown size={11} />
+            <span>Swap</span>
           </button>
-
-          <DestinationStationDropDown />
         </div>
 
-        {/* Date + Find Trains row */}
-        <div
-          className={
-            sidebarOpen
-              ? "grid grid-cols-1 xl:grid-cols-2 gap-2.5 items-stretch"
-              : "grid grid-cols-1 sm:grid-cols-2 gap-2.5 items-stretch"
-          }
-        >
-          <DatePickerComponent />
-          <Button
-            variant="bordered"
-            className="w-full h-12 font-semibold rail-btn-secondary"
-            startContent={
-              isAuthorized && !isTrainFetchingLoading ? (
-                <Search size={16} />
-              ) : undefined
-            }
-            isLoading={isTrainFetchingLoading}
-            isDisabled={!isAuthorized || isTrainFetchingLoading}
-            onPress={() => {
-              validateAndFetchTrain();
-            }}
-          >
-            {isAuthorized ? "Find Trains" : "Credentials Required"}
-          </Button>
-        </div>
-
-        {originStation &&
-          destinationStation &&
-          originStation === destinationStation && (
-            <Alert color="warning" className="w-full text-xs">
-              Origin and Destination must be different.
-            </Alert>
-          )}
-
-        {showProperJourneyInformationAlert && <ProperJourneyInformationAlert />}
-
-        {isTrainFetchingLoading && <LoaderComponent />}
-
-        {!isEmpty(userTrainList) && <UserTrainListComponent />}
-
-        {!isTrainFetchingLoading &&
-          hasTrainBeenSearchedOnce &&
-          isEmpty(userTrainList) && <UserTrainListEmptyAlert />}
-
-        {hasJourneySelection && <JourneyInfo />}
-
-        {userTrainName && !journeyDate && <OnlyTrainSelectionError />}
-
-        {/* Clean OR divider */}
-        <div className="relative flex items-center py-1">
-          <div className="flex-1 border-t border-slate-800" />
-          <span className="px-3 text-[10px] font-semibold uppercase tracking-widest text-rail-subtle whitespace-nowrap">
-            Or pick a train directly
-          </span>
-          <div className="flex-1 border-t border-slate-800" />
-        </div>
-
-        <div className="grid gap-2">
-          <MannualTrainSelection />
-          {!userTrainName && (
-            <p className="text-[11px] text-rail-subtle">
-              Pick a train above (or from Find Trains results) to load its full
-              stop timeline.
-            </p>
-          )}
-        </div>
-
-        {userTrainName && journeyDate && !hasMatchingRoute && (
-          <div
-            role="note"
-            data-testid="load-route-required-notice"
-            className="rounded-xl border border-sky-400/35 bg-blue-500/10 px-3 py-2 text-[11px] leading-relaxed text-sky-100"
-          >
-            <span className="font-semibold text-sky-200">Next step:</span> Click{" "}
-            <span className="font-semibold text-white">Load Train Route</span>{" "}
-            to load stops for{" "}
-            <span className="font-semibold text-sky-200">{userTrainName}</span>{" "}
-            before searching tickets.
+        <div className="rounded-lg border border-rail-border bg-rail-surface p-2.5 sm:p-3 grid gap-2.5 min-w-0">
+          <div className="grid grid-cols-1 gap-2 min-w-0">
+            <OriginStationDropDown />
+            <DestinationStationDropDown />
           </div>
+
+          <div className="grid grid-cols-1 min-[360px]:grid-cols-[minmax(0,1fr)_auto] gap-2 items-stretch min-w-0">
+            <DatePickerComponent />
+            <Button
+              variant="bordered"
+              className="w-full min-[360px]:w-auto h-12 px-3.5 text-xs font-semibold rounded-md rail-btn-secondary shrink-0"
+              startContent={
+                isAuthorized && !isTrainFetchingLoading ? (
+                  <Search size={14} />
+                ) : undefined
+              }
+              isLoading={isTrainFetchingLoading}
+              isDisabled={!isAuthorized || isTrainFetchingLoading}
+              onPress={() => {
+                validateAndFetchTrain();
+              }}
+            >
+              {isAuthorized ? "Find Trains" : "Auth Needed"}
+            </Button>
+          </div>
+        </div>
+      </section>
+
+      {originStation &&
+        destinationStation &&
+        originStation === destinationStation && (
+          <Alert color="warning" className="w-full text-xs">
+            Origin and Destination must be different.
+          </Alert>
         )}
 
-        <div className="flex justify-center pt-1.5">
+      {showProperJourneyInformationAlert && <ProperJourneyInformationAlert />}
+
+      {isTrainFetchingLoading && <LoaderComponent />}
+
+      {!isEmpty(userTrainList) && <UserTrainListComponent />}
+
+      {!isTrainFetchingLoading &&
+        hasTrainBeenSearchedOnce &&
+        isEmpty(userTrainList) && <UserTrainListEmptyAlert />}
+
+      {hasJourneySelection && <JourneyInfo />}
+
+      {userTrainName && !journeyDate && <OnlyTrainSelectionError />}
+
+      {/* Group 2: Direct Train & Route Loader */}
+      <section className="grid gap-2 min-w-0">
+        <div className="flex items-center justify-between gap-2 px-0.5 select-none">
+          <h2 className="text-[11px] font-semibold uppercase tracking-wider text-rail-subtle">
+            Train &amp; Route
+          </h2>
+          <span className="text-[10px] text-rail-subtle">
+            Or pick directly
+          </span>
+        </div>
+
+        <div className="rounded-lg border border-rail-border bg-rail-surface p-2.5 sm:p-3 grid gap-2.5 min-w-0">
+          <MannualTrainSelection />
+
+          {!userTrainName && (
+            <p className="text-[11px] text-rail-subtle leading-snug">
+              Select a train above or from Find Trains to load its stop list.
+            </p>
+          )}
+
+          {userTrainName && journeyDate && !hasMatchingRoute && (
+            <div
+              role="note"
+              data-testid="load-route-required-notice"
+              className="rounded-md border border-nord-frost/35 bg-nord-ocean/20 px-2.5 py-2 text-[11px] leading-relaxed text-rail-muted"
+            >
+              <span className="font-semibold text-nord-frost">Next step:</span>{" "}
+              Click <span className="font-semibold text-rail-ink">Load Train Route</span>{" "}
+              for{" "}
+              <span className="font-semibold text-nord-frost">{userTrainName}</span>.
+            </div>
+          )}
+
           <Button
-            className="w-full sm:w-auto sm:min-w-[220px] h-11 px-6 font-bold rail-btn-gradient"
+            className="w-full h-9 text-xs font-semibold rounded-md rail-btn-gradient"
             startContent={
-              isAuthorized && !isRouteLoading ? <Route size={16} /> : undefined
+              isAuthorized && !isRouteLoading ? <Route size={14} /> : undefined
             }
             isLoading={isRouteLoading}
             isDisabled={!isAuthorized || isRouteLoading}
@@ -240,7 +215,7 @@ export default function TrainForm() {
               : "Load Train Route"}
           </Button>
         </div>
-      </CardBody>
-    </Card>
+      </section>
+    </div>
   );
 }

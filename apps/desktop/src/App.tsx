@@ -87,7 +87,7 @@ function App() {
       className={clsx(
         "min-h-dvh flex flex-col bg-rail-canvas text-rail-ink overflow-x-clip",
         {
-          "pt-9": !isMobileOS,
+          "pt-8 lg:h-dvh lg:overflow-hidden": !isMobileOS,
         }
       )}
     >
@@ -98,9 +98,9 @@ function App() {
           isUpdateAvailable &&
           updateMetadata?.severity === "high" &&
           showWarningDialog && (
-            <div className="mx-auto mt-4 w-[calc(100%-1rem)] max-w-md rounded-xl rail-card border-rose-400/35 p-4 grid gap-3 z-40">
+            <div className="mx-auto mt-3 w-[calc(100%-1rem)] max-w-md rounded-lg rail-card border-nord-red/45 p-3.5 grid gap-2.5 z-40 shrink-0">
               <div className="flex items-center justify-between gap-2">
-                <h1 className="font-bold text-rose-300 text-sm">
+                <h1 className="font-semibold text-nord-red text-xs uppercase tracking-wider">
                   Application Update Required
                 </h1>
                 <button
@@ -109,7 +109,7 @@ function App() {
                   onClick={() => setShowWarningDialog(false)}
                   className="p-1 rounded hover:bg-rail-hover text-rail-muted hover:text-rail-ink transition-colors cursor-pointer"
                 >
-                  <X size={16} />
+                  <X size={14} />
                 </button>
               </div>
               <p className="text-xs text-rail-muted leading-relaxed">
@@ -119,7 +119,7 @@ function App() {
               <Button
                 className="w-full font-semibold rail-btn-gradient"
                 size="sm"
-                startContent={<Download size={15} />}
+                startContent={<Download size={14} />}
                 onPress={() => {
                   if (updateMetadata.release_url) {
                     void openExternalUrl(updateMetadata.release_url);
@@ -131,7 +131,7 @@ function App() {
             </div>
           )}
 
-        <main className="flex-1 w-full min-w-0">
+        <main className="flex-1 w-full min-w-0 min-h-0 flex flex-col">
           <Outlet />
         </main>
 

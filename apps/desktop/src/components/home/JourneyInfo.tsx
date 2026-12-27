@@ -18,29 +18,29 @@ export default function JourneyInfo() {
   return (
     <div
       className={clsx(
-        "w-full min-w-0 rounded-xl border bg-rail-canvas/70 p-2.5 flex flex-wrap items-center gap-2 text-xs",
-        missingDate ? "border-amber-400/50" : "border-slate-800"
+        "w-full min-w-0 rounded-lg border bg-rail-surface px-2.5 py-2 flex flex-wrap items-center gap-1.5 text-[11px]",
+        missingDate ? "border-nord-yellow/55" : "border-rail-border"
       )}
     >
       {formattedJourneyDate && (
-        <span className="inline-flex items-center gap-1.5 rounded-md bg-blue-500/15 border border-blue-400/30 px-2 py-1 text-sky-200 font-semibold tabular-nums">
-          <Calendar size={12} className="shrink-0" />
+        <span className="inline-flex items-center gap-1 rounded bg-nord-ocean/25 border border-nord-frost/30 px-1.5 py-0.5 text-nord-frost font-semibold tabular-nums">
+          <Calendar size={11} className="shrink-0" />
           {formattedJourneyDate}
         </span>
       )}
 
       {userTrainName && (
-        <span className="inline-flex items-center gap-1.5 rounded-md bg-rail-raised border border-slate-700/80 px-2 py-1 text-rail-ink font-semibold min-w-0 break-words">
-          <TrainFront size={12} className="text-cyan-300 shrink-0" />
+        <span className="inline-flex items-center gap-1 rounded bg-rail-raised border border-rail-border px-1.5 py-0.5 text-rail-ink font-medium min-w-0 break-words">
+          <TrainFront size={11} className="text-nord-frost shrink-0" />
           <span className="truncate">{userTrainName}</span>
         </span>
       )}
 
       {(originStation || destinationStation) && (
-        <span className="inline-flex items-center gap-1.5 rounded-md bg-rail-raised border border-slate-800 px-2 py-1 text-rail-ink font-medium min-w-0 flex-wrap">
-          <MapPin size={12} className="text-sky-300 shrink-0" />
+        <span className="inline-flex items-center gap-1 rounded bg-rail-raised border border-rail-border px-1.5 py-0.5 text-rail-muted font-medium min-w-0 flex-wrap">
+          <MapPin size={11} className="text-nord-frost shrink-0" />
           <span>{originStation || "—"}</span>
-          <ArrowRight size={12} className="text-rail-subtle shrink-0" />
+          <ArrowRight size={11} className="text-rail-subtle shrink-0" />
           <span>{destinationStation || "—"}</span>
         </span>
       )}

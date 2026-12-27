@@ -118,7 +118,7 @@ export default function DestinationStationDropDown() {
             classNames={OPTION_ITEM_CLASSNAMES}
             endContent={
               item.badge ? (
-                <span className="shrink-0 ml-2 text-[10px] px-1.5 py-0.5 rounded bg-rail-hover border border-slate-700 text-rail-muted font-semibold">
+                <span className="shrink-0 ml-2 text-[10px] px-1.5 py-0.5 rounded bg-rail-hover border border-rail-border-strong text-rail-muted font-semibold">
                   {item.badge}
                 </span>
               ) : undefined

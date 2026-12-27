@@ -5,15 +5,9 @@
 :root,
 .dark {
   color-scheme: dark;
-  --heading-accent-from: #60a5fa;
-  --heading-accent-via: #38bdf8;
-  --heading-accent-to: #22d3ee;
-  --mesh-a-from: #1d4ed8;
-  --mesh-a-to: #0b1942;
-  --mesh-b-from: #0284c7;
-  --mesh-b-to: #082032;
-  --mesh-c-from: #4338ca;
-  --mesh-c-to: #13113a;
+  --heading-accent-from: #88c0d0;
+  --heading-accent-via: #81a1c1;
+  --heading-accent-to: #5e81ac;
 }
 
 html {
@@ -29,156 +23,106 @@ html {
 
 html,
 body {
-  font-family: "Inter Variable", sans-serif;
-  background-color: #070b14;
-  color: #f8fafc;
+  font-family:
+    "Inter Variable",
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    sans-serif;
+  background-color: #2e3440;
+  color: #eceff4;
   overflow-x: clip;
 }
 
-.rail-grid-bg {
-  background-image: radial-gradient(
-    rgba(148, 163, 184, 0.09) 1px,
-    transparent 1px
-  );
-  background-size: 24px 24px;
+/* Native desktop layered panel surface (Zed Nord) */
+.rail-card {
+  background-color: #343b49;
+  border: 1px solid #434c5e;
+  box-shadow: inset 0 1px 0 0 rgba(236, 239, 244, 0.04);
 }
 
-.rail-card {
-  background: linear-gradient(
-    180deg,
-    rgba(16, 25, 44, 0.95) 0%,
-    rgba(12, 18, 33, 0.97) 100%
-  );
-  border: 1px solid rgba(148, 163, 184, 0.16);
-  box-shadow:
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.07),
-    0 20px 44px -22px rgba(0, 0, 0, 0.85);
+.rail-pane-inset {
+  background-color: #272c36;
+  border: 1px solid #434c5e;
 }
 
 .rail-card-interactive {
   transition:
-    border-color 240ms cubic-bezier(0.22, 1, 0.36, 1),
-    box-shadow 240ms cubic-bezier(0.22, 1, 0.36, 1),
-    background-color 240ms cubic-bezier(0.22, 1, 0.36, 1);
+    border-color 160ms ease,
+    background-color 160ms ease;
 }
 
 .rail-card-interactive:hover {
-  border-color: rgba(59, 130, 246, 0.5);
-  box-shadow:
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.1),
-    0 16px 40px -16px rgba(37, 99, 235, 0.35);
+  border-color: rgba(136, 192, 208, 0.5);
+  background-color: #384050;
 }
 
+/* Crisp native primary action button (Nord Frost Ocean) */
 .rail-btn-gradient {
-  background: linear-gradient(135deg, #2563eb 0%, #0284c7 100%);
-  color: #ffffff;
-  box-shadow: 0 10px 28px -10px rgba(37, 99, 235, 0.7);
+  background: linear-gradient(180deg, #688cb8 0%, #5e81ac 100%);
+  border: 1px solid rgba(136, 192, 208, 0.36);
+  color: #eceff4;
+  box-shadow:
+    inset 0 1px 0 0 rgba(236, 239, 244, 0.14),
+    0 1px 2px 0 rgba(23, 27, 34, 0.38);
   transition:
-    filter 180ms ease,
-    box-shadow 180ms ease;
+    background-color 150ms ease,
+    filter 150ms ease,
+    border-color 150ms ease;
 }
 
 .rail-btn-gradient:hover {
-  filter: brightness(1.08);
-  box-shadow: 0 12px 32px -10px rgba(56, 189, 248, 0.55);
+  filter: brightness(1.07);
+  border-color: rgba(136, 192, 208, 0.55);
 }
 
 .rail-btn-gradient[data-disabled="true"],
 .rail-btn-gradient:disabled {
   box-shadow: none;
   filter: none;
-  opacity: 0.5;
+  opacity: 0.45;
 }
 
+/* Crisp native secondary action button (Nord Polar Night) */
 .rail-btn-secondary {
-  border: 1px solid rgba(56, 189, 248, 0.35);
-  background-color: rgba(59, 130, 246, 0.15);
-  color: #e0f2fe;
+  border: 1px solid #4c566a;
+  background-color: #3b4252;
+  color: #e5e9f0;
+  box-shadow: inset 0 1px 0 0 rgba(236, 239, 244, 0.05);
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease;
 }
 
 .rail-btn-secondary:hover {
-  background-color: rgba(59, 130, 246, 0.25);
-  border-color: rgba(56, 189, 248, 0.55);
+  background-color: #434c5e;
+  border-color: #5b677f;
 }
 
 .rail-heading-gradient {
-  background-image: linear-gradient(
-    90deg,
-    var(--heading-accent-from),
-    var(--heading-accent-via),
-    var(--heading-accent-to)
-  );
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+  color: #eceff4;
 }
 
-@keyframes rail-ambient-drift {
-  0%,
-  100% {
-    transform: translate3d(0, 0, 0);
-  }
-  25% {
-    transform: translate3d(2rem, -1.375rem, 0);
-  }
-  50% {
-    transform: translate3d(-1.125rem, -2.25rem, 0);
-  }
-  75% {
-    transform: translate3d(-2.375rem, 0.625rem, 0);
-  }
-}
-
-@keyframes rail-ambient-drift-alt {
-  0%,
-  100% {
-    transform: translate3d(0, 0, 0);
-  }
-  33% {
-    transform: translate3d(-1.75rem, 1.25rem, 0);
-  }
-  66% {
-    transform: translate3d(1.5rem, -1.625rem, 0);
-  }
-}
-
-.rail-drift-slow {
-  animation: rail-ambient-drift 20s ease-in-out infinite;
-}
-
-.rail-drift-alt {
-  animation: rail-ambient-drift-alt 26s ease-in-out infinite;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .rail-drift-slow,
-  .rail-drift-alt {
-    animation: none !important;
-  }
-}
-
-/* Dark navy scrollbars */
+/* Subtle native desktop scrollbars (Nord) */
 * {
   scrollbar-width: thin;
-  scrollbar-color: #1e293b #0b1120;
+  scrollbar-color: #4c566a transparent;
 }
 
 *::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
+  width: 7px;
+  height: 7px;
 }
 
 *::-webkit-scrollbar-track {
-  background: #0b1120;
-  border-radius: 9999px;
+  background: transparent;
 }
 
 *::-webkit-scrollbar-thumb {
-  background-color: #1e293b;
+  background-color: #4c566a;
   border-radius: 9999px;
-  border: 2px solid #0b1120;
 }
 
 *::-webkit-scrollbar-thumb:hover {
-  background-color: #334155;
+  background-color: #5e6a82;
 }

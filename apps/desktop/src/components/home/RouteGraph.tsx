@@ -19,10 +19,10 @@ interface RouteGraphProps {
 }
 
 const SEGMENT_COLORS = [
-  { stroke: "#3b82f6", fill: "#0c2147", text: "#93c5fd" },
-  { stroke: "#06b6d4", fill: "#08293b", text: "#67e8f9" },
-  { stroke: "#10b981", fill: "#082b1e", text: "#6ee7b7" },
-  { stroke: "#f59e0b", fill: "#2c1e07", text: "#fcd34d" },
+  { stroke: "#5e81ac", fill: "#283546", text: "#88c0d0" },
+  { stroke: "#88c0d0", fill: "#273b43", text: "#8fbcbb" },
+  { stroke: "#a3be8c", fill: "#2d3a2c", text: "#a3be8c" },
+  { stroke: "#ebcb8b", fill: "#3e3729", text: "#ebcb8b" },
 ];
 
 const formatRelativeAge = (timestamp: number, now: number): string => {
@@ -114,10 +114,10 @@ export default function RouteGraph({
     paddingX + (stopIndex - startIndex) * stopGap;
 
   return (
-    <div className="w-full min-w-0 rounded-xl border border-slate-800 bg-rail-canvas/85 shadow-sm overflow-hidden">
-      <div className="flex flex-wrap items-center justify-between gap-2 px-3 sm:px-4 py-3 border-b border-slate-800 bg-rail-raised/75">
+    <div className="w-full min-w-0 rounded-lg border border-rail-border bg-rail-surface overflow-hidden">
+      <div className="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5 border-b border-rail-border bg-rail-chrome/65">
         <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs sm:text-sm min-w-0">
-          <span className="font-bold text-sky-300">
+          <span className="font-bold text-nord-frost">
             {result.segments.length === 1
               ? "Direct (1 ticket)"
               : `${result.segments.length}-ticket route`}
@@ -131,7 +131,7 @@ export default function RouteGraph({
             {result.apiCalls} API / {result.cacheHits} cache
           </span>
           {result.cacheHits > 0 && result.oldestCacheTimestamp !== null && (
-            <span className="text-[11px] px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/30 text-amber-200">
+            <span className="text-[11px] px-2 py-0.5 rounded-full bg-nord-yellow/15 border border-nord-yellow/35 text-nord-yellow">
               Cached {formatRelativeAge(result.oldestCacheTimestamp, now)}
             </span>
           )}
@@ -154,7 +154,7 @@ export default function RouteGraph({
             color={showCheckedEdges ? "primary" : "default"}
             className={clsx(
               "text-xs flex-1 sm:flex-none min-w-0 whitespace-normal h-auto py-1.5",
-              !showCheckedEdges && "border-slate-700 text-rail-ink"
+              !showCheckedEdges && "border-rail-border-strong text-rail-ink"
             )}
             onPress={() => setShowCheckedEdges((v) => !v)}
           >
@@ -183,7 +183,7 @@ export default function RouteGraph({
             y1={trackY}
             x2={getStopX(endIndex)}
             y2={trackY}
-            stroke="#28374d"
+            stroke="#4c566a"
             strokeWidth={4}
             strokeLinecap="round"
           />
@@ -198,12 +198,12 @@ export default function RouteGraph({
               const drop = Math.min(115, 28 + span * 12);
               const color =
                 edge.status === "available"
-                  ? "#10b981"
+                  ? "#a3be8c"
                   : edge.status === "not_on_sale"
-                  ? "#f59e0b"
+                  ? "#ebcb8b"
                   : edge.status === "error"
-                  ? "#ef4444"
-                  : "#71717a";
+                  ? "#bf616a"
+                  : "#7b88a1";
               const label =
                 edge.status === "available"
                   ? `${edge.availableSeatTotal} seats`
@@ -325,21 +325,21 @@ export default function RouteGraph({
             const isKeyStop = isStart || isEnd || isTransfer;
 
             const fill = isStart
-              ? "#3b82f6"
+              ? "#5e81ac"
               : isEnd
-              ? "#10b981"
+              ? "#a3be8c"
               : isTransfer
-              ? "#06b6d4"
+              ? "#88c0d0"
               : isDead
-              ? "#334155"
-              : "#0f172a";
+              ? "#4c566a"
+              : "#2e3440";
             const stroke = isStart
-              ? "#93c5fd"
+              ? "#88c0d0"
               : isEnd
-              ? "#6ee7b7"
+              ? "#d8dee9"
               : isTransfer
-              ? "#67e8f9"
-              : "#64748b";
+              ? "#eceff4"
+              : "#7b88a1";
 
             const timeLabel = isStart
               ? stop.info?.departure_time
@@ -367,7 +367,7 @@ export default function RouteGraph({
                   fontSize={isKeyStop ? 11.5 : 9.5}
                   fontWeight={isKeyStop ? 700 : 500}
                   style={{ paintOrder: "stroke" }}
-                  stroke="#070b14"
+                  stroke="#343b49"
                   strokeWidth={4}
                   strokeLinejoin="round"
                   className={clsx(
@@ -383,7 +383,7 @@ export default function RouteGraph({
                     textAnchor="middle"
                     fontSize={9.5}
                     style={{ paintOrder: "stroke" }}
-                    stroke="#070b14"
+                    stroke="#343b49"
                     strokeWidth={3.5}
                     strokeLinejoin="round"
                     className="fill-rail-muted"
@@ -398,7 +398,7 @@ export default function RouteGraph({
                     textAnchor="middle"
                     fontSize={9}
                     fontWeight={700}
-                    fill="#93c5fd"
+                    fill="#88c0d0"
                   >
                     START
                   </text>
@@ -410,7 +410,7 @@ export default function RouteGraph({
                     textAnchor="middle"
                     fontSize={9}
                     fontWeight={700}
-                    fill="#6ee7b7"
+                    fill="#a3be8c"
                   >
                     DEST
                   </text>
@@ -422,7 +422,7 @@ export default function RouteGraph({
                     textAnchor="middle"
                     fontSize={9}
                     fontWeight={700}
-                    fill="#67e8f9"
+                    fill="#8fbcbb"
                   >
                     TRANSFER
                   </text>
@@ -433,7 +433,7 @@ export default function RouteGraph({
         </svg>
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-2 px-3 sm:px-4 py-2 border-t border-slate-800 text-[11px] text-rail-muted">
+      <div className="flex flex-wrap items-center justify-between gap-2 px-3 sm:px-4 py-2 border-t border-rail-border text-[11px] text-rail-muted">
         <span>
           Click any ticket arc or header below to focus. Scroll sideways on
           small screens →
@@ -441,15 +441,15 @@ export default function RouteGraph({
         {showCheckedEdges && (
           <div className="flex flex-wrap items-center gap-3">
             <span className="flex items-center gap-1">
-              <span className="inline-block w-3 border-t-2 border-dashed border-emerald-500" />
+              <span className="inline-block w-3 border-t-2 border-dashed border-nord-green" />
               Seats available
             </span>
             <span className="flex items-center gap-1">
-              <span className="inline-block w-3 border-t-2 border-dashed border-slate-400" />
+              <span className="inline-block w-3 border-t-2 border-dashed border-rail-subtle" />
               0 seats
             </span>
             <span className="flex items-center gap-1">
-              <span className="inline-block w-3 border-t-2 border-dashed border-amber-500" />
+              <span className="inline-block w-3 border-t-2 border-dashed border-nord-yellow" />
               Not on sale yet
             </span>
           </div>

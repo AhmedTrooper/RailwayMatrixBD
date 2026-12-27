@@ -30,7 +30,7 @@ export default function ApplicationVersion() {
       <button
         type="button"
         onClick={handleOpenUpdate}
-        className="inline-flex items-center gap-1.5 rounded-full border border-amber-400/30 bg-amber-500/15 px-2.5 py-0.5 text-[11px] font-semibold text-amber-300 hover:bg-amber-500/25 transition-colors whitespace-nowrap tabular-nums cursor-pointer"
+        className="inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[11px] font-semibold text-nord-yellow bg-nord-yellow/12 border border-nord-yellow/30 hover:bg-nord-yellow/20 transition-colors whitespace-nowrap tabular-nums cursor-pointer"
       >
         v{applicationVersion} → v{onlineVersion}
       </button>
@@ -38,7 +38,7 @@ export default function ApplicationVersion() {
   }
 
   return (
-    <span className="inline-flex items-center rounded-full border border-sky-400/30 bg-blue-500/15 px-2.5 py-0.5 text-[11px] font-medium text-sky-300 whitespace-nowrap tabular-nums">
+    <span className="inline-flex items-center text-[11px] font-medium text-rail-muted whitespace-nowrap tabular-nums">
       v{applicationVersion}
     </span>
   );
