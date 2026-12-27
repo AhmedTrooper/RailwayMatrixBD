@@ -54,7 +54,7 @@ export default function DatePickerComponent() {
           gridHeader: "bg-rail-popover border-b border-rail-border shadow-none",
           gridHeaderCell: "text-rail-subtle font-semibold",
           cellButton:
-            "text-rail-ink data-[hover=true]:bg-rail-hover data-[hover=true]:text-rail-ink data-[selected=true]:bg-nord-ocean data-[selected=true]:text-rail-ink data-[disabled=true]:text-rail-subtle/50 data-[unavailable=true]:text-rail-subtle/50 data-[outside-month=true]:text-rail-subtle/45",
+            "text-rail-ink data-[hover=true]:bg-rail-hover data-[hover=true]:text-rail-ink data-[selected=true]:bg-[var(--rail-btn-bottom)] data-[selected=true]:text-[var(--rail-btn-ink)] data-[selected=true]:font-semibold data-[disabled=true]:text-rail-subtle/50 data-[unavailable=true]:text-rail-subtle/50 data-[outside-month=true]:text-rail-subtle/45",
         },
       }}
       popoverProps={{

@@ -7,6 +7,7 @@ import { ClipboardPaste, Database, KeyRound, Trash2 } from "lucide-react";
 import clsx from "clsx";
 import { isTauriRuntime } from "@/utils/http";
 import { clearSeatCache } from "@/utils/seatCacheDb";
+import ThemeSwitcher from "@/components/global/ThemeSwitcher";
 
 type AuthorizationComponentProps = {
   embedded?: boolean;
@@ -165,6 +166,10 @@ export default function AuthorizationComponent({
         >
           Clear Seat Cache
         </Button>
+      </div>
+
+      <div className="pt-2.5 mt-1 border-t border-rail-border">
+        <ThemeSwitcher variant="list" />
       </div>
     </>
   );

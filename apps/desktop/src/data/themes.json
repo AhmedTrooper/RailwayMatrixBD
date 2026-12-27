@@ -1,0 +1,314 @@
+[
+  {
+    "id": "catppuccin",
+    "name": "Catppuccin Mocha",
+    "subtitle": "Soft Pastel Dark",
+    "swatches": ["#1e1e2e", "#89b4fa", "#a6e3a1", "#f9e2af"],
+    "rail": {
+      "canvas": "#1e1e2e",
+      "chrome": "#181825",
+      "surface": "#262638",
+      "popover": "#242436",
+      "raised": "#313244",
+      "hover": "#3e4056",
+      "active": "#364463",
+      "border": "#3b3d52",
+      "borderStrong": "#4d5069",
+      "input": "#45475a",
+      "ink": "#cdd6f4",
+      "muted": "#bac2de",
+      "subtle": "#9399b2"
+    },
+    "accent": {
+      "teal": "#94e2d5",
+      "frost": "#89b4fa",
+      "ice": "#b4befe",
+      "ocean": "#5b7ec9",
+      "red": "#f38ba8",
+      "orange": "#fab387",
+      "yellow": "#f9e2af",
+      "green": "#a6e3a1",
+      "purple": "#cba6f7"
+    },
+    "controls": {
+      "cardHoverBg": "#2c2c40",
+      "btnTop": "#6a8fd6",
+      "btnBottom": "#577ac2",
+      "btnInk": "#f5f7ff",
+      "btnBorder": "#89b4fa",
+      "secHoverBorder": "#5d607c",
+      "scrollThumb": "#45475a",
+      "scrollThumbHover": "#585b70",
+      "graphPill0": "#222c47",
+      "graphPill1": "#1d3336",
+      "graphPill2": "#203326",
+      "graphPill3": "#383123"
+    },
+    "herouiDefault": {
+      "300": "#6c7086",
+      "400": "#9399b2",
+      "500": "#a6adc8",
+      "600": "#bac2de"
+    }
+  },
+  {
+    "id": "nord",
+    "name": "Nord",
+    "subtitle": "Arctic Polar Night",
+    "swatches": ["#2e3440", "#88c0d0", "#a3be8c", "#ebcb8b"],
+    "rail": {
+      "canvas": "#2e3440",
+      "chrome": "#272c36",
+      "surface": "#343b49",
+      "popover": "#323947",
+      "raised": "#3b4252",
+      "hover": "#434c5e",
+      "active": "#3f5268",
+      "border": "#434c5e",
+      "borderStrong": "#4c566a",
+      "input": "#4b566b",
+      "ink": "#eceff4",
+      "muted": "#d8dee9",
+      "subtle": "#97a5bc"
+    },
+    "accent": {
+      "teal": "#8fbcbb",
+      "frost": "#88c0d0",
+      "ice": "#81a1c1",
+      "ocean": "#5e81ac",
+      "red": "#bf616a",
+      "orange": "#d08770",
+      "yellow": "#ebcb8b",
+      "green": "#a3be8c",
+      "purple": "#b48ead"
+    },
+    "controls": {
+      "cardHoverBg": "#384050",
+      "btnTop": "#688cb8",
+      "btnBottom": "#5e81ac",
+      "btnInk": "#eceff4",
+      "btnBorder": "#88c0d0",
+      "secHoverBorder": "#5b677f",
+      "scrollThumb": "#4c566a",
+      "scrollThumbHover": "#5e6a82",
+      "graphPill0": "#283546",
+      "graphPill1": "#273b43",
+      "graphPill2": "#2d3a2c",
+      "graphPill3": "#3e3729"
+    },
+    "herouiDefault": {
+      "300": "#637089",
+      "400": "#8f9eb8",
+      "500": "#aebbd1",
+      "600": "#c6d0e0"
+    }
+  },
+  {
+    "id": "one-dark",
+    "name": "Zed One Dark",
+    "subtitle": "Balanced Slate Dark",
+    "swatches": ["#282c34", "#61afef", "#98c379", "#e5c07b"],
+    "rail": {
+      "canvas": "#282c34",
+      "chrome": "#21252b",
+      "surface": "#2f343f",
+      "popover": "#2c313c",
+      "raised": "#353b47",
+      "hover": "#3e4452",
+      "active": "#34475e",
+      "border": "#3e4452",
+      "borderStrong": "#4e5666",
+      "input": "#484f5e",
+      "ink": "#ebeef5",
+      "muted": "#cfd6e2",
+      "subtle": "#8f99ad"
+    },
+    "accent": {
+      "teal": "#56b6c2",
+      "frost": "#61afef",
+      "ice": "#74ade8",
+      "ocean": "#4b83c3",
+      "red": "#e06c75",
+      "orange": "#d19a66",
+      "yellow": "#e5c07b",
+      "green": "#98c379",
+      "purple": "#c678dd"
+    },
+    "controls": {
+      "cardHoverBg": "#343a46",
+      "btnTop": "#5590d1",
+      "btnBottom": "#467bb8",
+      "btnInk": "#f4f7fc",
+      "btnBorder": "#61afef",
+      "secHoverBorder": "#5d6679",
+      "scrollThumb": "#4b5263",
+      "scrollThumbHover": "#5c6370",
+      "graphPill0": "#233347",
+      "graphPill1": "#1e363a",
+      "graphPill2": "#293826",
+      "graphPill3": "#3b3222"
+    },
+    "herouiDefault": {
+      "300": "#60697a",
+      "400": "#8c96aa",
+      "500": "#abb2bf",
+      "600": "#c5ccd8"
+    }
+  },
+  {
+    "id": "dracula",
+    "name": "Dracula",
+    "subtitle": "Classic Dark Violet",
+    "swatches": ["#282a36", "#bd93f9", "#50fa7b", "#f1fa8c"],
+    "rail": {
+      "canvas": "#282a36",
+      "chrome": "#21222c",
+      "surface": "#2f3241",
+      "popover": "#2c2f3d",
+      "raised": "#383b4e",
+      "hover": "#44475a",
+      "active": "#4b3e6a",
+      "border": "#44475a",
+      "borderStrong": "#565a73",
+      "input": "#50546b",
+      "ink": "#f8f8f2",
+      "muted": "#e2e4f0",
+      "subtle": "#a3add0"
+    },
+    "accent": {
+      "teal": "#8be9fd",
+      "frost": "#bd93f9",
+      "ice": "#9e86f7",
+      "ocean": "#7c5cd6",
+      "red": "#ff6e6e",
+      "orange": "#ffb86c",
+      "yellow": "#f1fa8c",
+      "green": "#50fa7b",
+      "purple": "#ff79c6"
+    },
+    "controls": {
+      "cardHoverBg": "#353849",
+      "btnTop": "#8b6ce0",
+      "btnBottom": "#7454cc",
+      "btnInk": "#f8f8f2",
+      "btnBorder": "#bd93f9",
+      "secHoverBorder": "#666b88",
+      "scrollThumb": "#4e5268",
+      "scrollThumbHover": "#6272a4",
+      "graphPill0": "#32284a",
+      "graphPill1": "#213842",
+      "graphPill2": "#1e3a29",
+      "graphPill3": "#3c3b22"
+    },
+    "herouiDefault": {
+      "300": "#686e8e",
+      "400": "#939bc0",
+      "500": "#b2b8d4",
+      "600": "#cdd2e6"
+    }
+  },
+  {
+    "id": "tokyo-night",
+    "name": "Tokyo Night",
+    "subtitle": "Twilight Storm Indigo",
+    "swatches": ["#24283b", "#7aa2f7", "#9ece6a", "#e0af68"],
+    "rail": {
+      "canvas": "#24283b",
+      "chrome": "#1f2335",
+      "surface": "#2b3047",
+      "popover": "#292e44",
+      "raised": "#333954",
+      "hover": "#3d4566",
+      "active": "#33456b",
+      "border": "#3b4261",
+      "borderStrong": "#4f587f",
+      "input": "#464e70",
+      "ink": "#e1e7ff",
+      "muted": "#c0caf5",
+      "subtle": "#8f9bc4"
+    },
+    "accent": {
+      "teal": "#7dcfff",
+      "frost": "#7aa2f7",
+      "ice": "#9aa5ce",
+      "ocean": "#5475c4",
+      "red": "#f7768e",
+      "orange": "#ff9e64",
+      "yellow": "#e0af68",
+      "green": "#9ece6a",
+      "purple": "#bb9af7"
+    },
+    "controls": {
+      "cardHoverBg": "#313752",
+      "btnTop": "#6486d6",
+      "btnBottom": "#5071c0",
+      "btnInk": "#f2f5ff",
+      "btnBorder": "#7aa2f7",
+      "secHoverBorder": "#5e6896",
+      "scrollThumb": "#414868",
+      "scrollThumbHover": "#565f89",
+      "graphPill0": "#222d4d",
+      "graphPill1": "#1f3447",
+      "graphPill2": "#263322",
+      "graphPill3": "#382f20"
+    },
+    "herouiDefault": {
+      "300": "#636d96",
+      "400": "#8c98c2",
+      "500": "#a9b1d6",
+      "600": "#c0caf5"
+    }
+  },
+  {
+    "id": "gruvbox",
+    "name": "Gruvbox Dark",
+    "subtitle": "Warm Low-Blue Sepia",
+    "swatches": ["#282828", "#83a598", "#b8bb26", "#fabd2f"],
+    "rail": {
+      "canvas": "#282828",
+      "chrome": "#1d2021",
+      "surface": "#32302f",
+      "popover": "#2e2c2b",
+      "raised": "#3c3836",
+      "hover": "#494441",
+      "active": "#3a4a46",
+      "border": "#504945",
+      "borderStrong": "#665c54",
+      "input": "#5a524c",
+      "ink": "#fbf1c7",
+      "muted": "#ebdbb2",
+      "subtle": "#bdae93"
+    },
+    "accent": {
+      "teal": "#8ec07c",
+      "frost": "#83a598",
+      "ice": "#a8b8a0",
+      "ocean": "#458588",
+      "red": "#ea6962",
+      "orange": "#fe8019",
+      "yellow": "#fabd2f",
+      "green": "#b8bb26",
+      "purple": "#d3869b"
+    },
+    "controls": {
+      "cardHoverBg": "#383533",
+      "btnTop": "#529497",
+      "btnBottom": "#458588",
+      "btnInk": "#fbf1c7",
+      "btnBorder": "#83a598",
+      "secHoverBorder": "#7c6f64",
+      "scrollThumb": "#504945",
+      "scrollThumbHover": "#665c54",
+      "graphPill0": "#253636",
+      "graphPill1": "#293628",
+      "graphPill2": "#34361f",
+      "graphPill3": "#3d311c"
+    },
+    "herouiDefault": {
+      "300": "#7c6f64",
+      "400": "#a89984",
+      "500": "#bdae93",
+      "600": "#d5c4a1"
+    }
+  }
+]

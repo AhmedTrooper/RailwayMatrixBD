@@ -5,9 +5,43 @@
 :root,
 .dark {
   color-scheme: dark;
-  --heading-accent-from: #88c0d0;
-  --heading-accent-via: #81a1c1;
-  --heading-accent-to: #5e81ac;
+  /* Default theme tokens (Catppuccin Mocha) — overridden dynamically by themeStore */
+  --rail-canvas: 30 30 46;
+  --rail-chrome: 24 24 37;
+  --rail-surface: 38 38 56;
+  --rail-popover: 36 36 54;
+  --rail-raised: 49 50 68;
+  --rail-hover: 62 64 86;
+  --rail-active: 54 68 99;
+  --rail-border: 59 61 82;
+  --rail-border-strong: 77 80 105;
+  --rail-input: 69 71 90;
+  --rail-ink: 205 214 244;
+  --rail-muted: 186 194 222;
+  --rail-subtle: 147 153 178;
+
+  --nord-teal: 148 226 213;
+  --nord-frost: 137 180 250;
+  --nord-ice: 180 190 254;
+  --nord-ocean: 91 126 201;
+  --nord-red: 243 139 168;
+  --nord-orange: 250 179 135;
+  --nord-yellow: 249 226 175;
+  --nord-green: 166 227 161;
+  --nord-purple: 203 166 247;
+
+  --rail-card-hover-bg: #2c2c40;
+  --rail-btn-top: #6a8fd6;
+  --rail-btn-bottom: #577ac2;
+  --rail-btn-ink: #f5f7ff;
+  --rail-btn-border: 137 180 250;
+  --rail-sec-hover-border: #5d607c;
+  --rail-scroll-thumb: #45475a;
+  --rail-scroll-thumb-hover: #585b70;
+  --graph-pill-0: #222c47;
+  --graph-pill-1: #1d3336;
+  --graph-pill-2: #203326;
+  --graph-pill-3: #383123;
 }
 
 html {
@@ -29,21 +63,21 @@ body {
     BlinkMacSystemFont,
     "Segoe UI",
     sans-serif;
-  background-color: #2e3440;
-  color: #eceff4;
+  background-color: rgb(var(--rail-canvas));
+  color: rgb(var(--rail-ink));
   overflow-x: clip;
 }
 
-/* Native desktop layered panel surface (Zed Nord) */
+/* Native desktop layered panel surface */
 .rail-card {
-  background-color: #343b49;
-  border: 1px solid #434c5e;
-  box-shadow: inset 0 1px 0 0 rgba(236, 239, 244, 0.04);
+  background-color: rgb(var(--rail-surface));
+  border: 1px solid rgb(var(--rail-border));
+  box-shadow: inset 0 1px 0 0 rgb(var(--rail-ink) / 0.04);
 }
 
 .rail-pane-inset {
-  background-color: #272c36;
-  border: 1px solid #434c5e;
+  background-color: rgb(var(--rail-chrome));
+  border: 1px solid rgb(var(--rail-border));
 }
 
 .rail-card-interactive {
@@ -53,18 +87,22 @@ body {
 }
 
 .rail-card-interactive:hover {
-  border-color: rgba(136, 192, 208, 0.5);
-  background-color: #384050;
+  border-color: rgb(var(--nord-frost) / 0.5);
+  background-color: var(--rail-card-hover-bg);
 }
 
-/* Crisp native primary action button (Nord Frost Ocean) */
+/* Crisp native primary action button */
 .rail-btn-gradient {
-  background: linear-gradient(180deg, #688cb8 0%, #5e81ac 100%);
-  border: 1px solid rgba(136, 192, 208, 0.36);
-  color: #eceff4;
+  background: linear-gradient(
+    180deg,
+    var(--rail-btn-top) 0%,
+    var(--rail-btn-bottom) 100%
+  );
+  border: 1px solid rgb(var(--rail-btn-border) / 0.36);
+  color: var(--rail-btn-ink);
   box-shadow:
-    inset 0 1px 0 0 rgba(236, 239, 244, 0.14),
-    0 1px 2px 0 rgba(23, 27, 34, 0.38);
+    inset 0 1px 0 0 rgb(255 255 255 / 0.14),
+    0 1px 2px 0 rgb(0 0 0 / 0.36);
   transition:
     background-color 150ms ease,
     filter 150ms ease,
@@ -73,7 +111,7 @@ body {
 
 .rail-btn-gradient:hover {
   filter: brightness(1.07);
-  border-color: rgba(136, 192, 208, 0.55);
+  border-color: rgb(var(--rail-btn-border) / 0.55);
 }
 
 .rail-btn-gradient[data-disabled="true"],
@@ -83,30 +121,60 @@ body {
   opacity: 0.45;
 }
 
-/* Crisp native secondary action button (Nord Polar Night) */
+/* Crisp native secondary action button */
 .rail-btn-secondary {
-  border: 1px solid #4c566a;
-  background-color: #3b4252;
-  color: #e5e9f0;
-  box-shadow: inset 0 1px 0 0 rgba(236, 239, 244, 0.05);
+  border: 1px solid rgb(var(--rail-border-strong));
+  background-color: rgb(var(--rail-raised));
+  color: rgb(var(--rail-ink));
+  box-shadow: inset 0 1px 0 0 rgb(var(--rail-ink) / 0.05);
   transition:
     background-color 150ms ease,
     border-color 150ms ease;
 }
 
 .rail-btn-secondary:hover {
-  background-color: #434c5e;
-  border-color: #5b677f;
+  background-color: rgb(var(--rail-hover));
+  border-color: var(--rail-sec-hover-border);
 }
 
 .rail-heading-gradient {
-  color: #eceff4;
+  color: rgb(var(--rail-ink));
 }
 
-/* Subtle native desktop scrollbars (Nord) */
+/* Container-aware toolbar visibility so sidebar open/close never causes collisions */
+.rail-toolbar {
+  container-type: inline-size;
+  container-name: toolbar;
+}
+
+.rail-tb-auth-label,
+.rail-tb-theme-label,
+.rail-tb-steps {
+  display: none;
+}
+
+@container toolbar (min-width: 310px) {
+  .rail-tb-auth-label {
+    display: inline;
+  }
+}
+
+@container toolbar (min-width: 440px) {
+  .rail-tb-theme-label {
+    display: inline;
+  }
+}
+
+@container toolbar (min-width: 720px) {
+  .rail-tb-steps {
+    display: flex;
+  }
+}
+
+/* Subtle native desktop scrollbars */
 * {
   scrollbar-width: thin;
-  scrollbar-color: #4c566a transparent;
+  scrollbar-color: var(--rail-scroll-thumb) transparent;
 }
 
 *::-webkit-scrollbar {
@@ -119,10 +187,10 @@ body {
 }
 
 *::-webkit-scrollbar-thumb {
-  background-color: #4c566a;
+  background-color: var(--rail-scroll-thumb);
   border-radius: 9999px;
 }
 
 *::-webkit-scrollbar-thumb:hover {
-  background-color: #5e6a82;
+  background-color: var(--rail-scroll-thumb-hover);
 }

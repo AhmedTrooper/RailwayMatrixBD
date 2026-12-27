@@ -14,6 +14,7 @@ import {
 import { FaGithub, FaYoutube } from "react-icons/fa";
 import { CiWarning } from "react-icons/ci";
 import AuthorizationComponent from "@/components/home/AuthorizationComponent";
+import ThemeSwitcher from "@/components/global/ThemeSwitcher";
 import { useAuthorizationStore } from "@/store/AuthorizationStore";
 import { useJourneyStore } from "@/store/journeyStore";
 import { useLayoutStore } from "@/store/layoutStore";
@@ -255,11 +256,11 @@ export default function AuthSidebarShell({
         {/* Compact native app toolbar (h-10) */}
         <header
           className={clsx(
-            "sticky lg:static z-30 h-10 px-2.5 sm:px-3.5 flex items-center justify-between gap-2 border-b border-rail-border bg-rail-chrome shrink-0 select-none",
+            "rail-toolbar sticky lg:static z-30 h-10 px-2.5 sm:px-3.5 flex items-center justify-between gap-2 border-b border-rail-border bg-rail-chrome shrink-0 select-none",
             hasDesktopTitlebar ? "top-8" : "top-0"
           )}
         >
-          <div className="flex items-center gap-2 min-w-0">
+          <div className="flex items-center gap-2 min-w-0 flex-1">
             <button
               type="button"
               onClick={toggleMobileMenu}
@@ -297,12 +298,12 @@ export default function AuthSidebarShell({
               </span>
             </div>
 
-            <span className="hidden sm:inline-block h-3.5 w-px bg-rail-border mx-0.5 shrink-0" />
+            <span className="rail-tb-steps h-3.5 w-px bg-rail-border mx-0.5 shrink-0" />
 
-            {/* Compact native workflow breadcrumb */}
+            {/* Compact native workflow breadcrumb (shown only when toolbar container has >= 720px) */}
             <ol
               aria-label="Ticket search steps"
-              className="hidden sm:flex items-center gap-1 text-[11px] shrink-0"
+              className="rail-tb-steps items-center gap-1 text-[11px] shrink-0"
             >
               {steps.map((step, idx) => (
                 <li key={step.num} className="inline-flex items-center gap-1">
@@ -326,9 +327,9 @@ export default function AuthSidebarShell({
                       className={clsx(
                         "inline-flex h-3.5 w-3.5 items-center justify-center rounded-full text-[9px] font-bold",
                         step.done
-                          ? "bg-nord-green text-[#232a1e]"
+                          ? "bg-nord-green text-rail-chrome"
                           : step.active
-                          ? "bg-nord-frost text-[#232933]"
+                          ? "bg-nord-frost text-rail-chrome"
                           : "bg-rail-raised text-rail-subtle"
                       )}
                     >
@@ -346,6 +347,7 @@ export default function AuthSidebarShell({
           </div>
 
           <div className="flex items-center gap-1.5 shrink-0">
+            <ThemeSwitcher variant="toolbar" />
             {isUpdateAvailable && (pendingUpdate || releaseUrl) && (
               <button
                 type="button"
@@ -353,7 +355,7 @@ export default function AuthSidebarShell({
                 className="inline-flex items-center gap-1 rounded-md border border-nord-yellow/35 bg-nord-yellow/12 px-2 py-1 text-[11px] font-semibold text-nord-yellow shrink-0 hover:bg-nord-yellow/20 transition-colors cursor-pointer"
               >
                 <CiWarning size={13} className="shrink-0" />
-                <span className="hidden sm:inline">Update</span>
+                <span className="rail-tb-auth-label">Update</span>
               </button>
             )}
             <button
@@ -378,7 +380,7 @@ export default function AuthSidebarShell({
                 )}
               />
               <KeyRound size={11} className="shrink-0" />
-              <span className="hidden min-[300px]:inline">
+              <span className="rail-tb-auth-label">
                 {allSet ? "Ready" : "Setup Auth"}
               </span>
             </button>

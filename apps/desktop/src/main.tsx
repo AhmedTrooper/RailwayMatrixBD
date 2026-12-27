@@ -6,6 +6,9 @@ import Home from "./routes/Home";
 import UpdatePage from "./routes/Update";
 import { HeroUIProvider, ToastProvider } from "@heroui/react";
 import "@fontsource-variable/inter";
+import { applyThemeToDocument, useThemeStore } from "./store/themeStore";
+
+applyThemeToDocument(useThemeStore.getState().themeId);
 
 const dismissBootSplash = () => {
   const splash = document.getElementById("boot-splash");

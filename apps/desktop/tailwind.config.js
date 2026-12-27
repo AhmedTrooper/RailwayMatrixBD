@@ -1,4 +1,109 @@
+const fs = require("fs");
+const path = require("path");
 const { heroui } = require("@heroui/react");
+
+const themesData = JSON.parse(
+  fs.readFileSync(path.resolve(__dirname, "./src/data/themes.json"), "utf8")
+);
+
+const buildHeroUiThemeColors = (t) => ({
+  background: t.rail.canvas,
+  foreground: t.rail.ink,
+  focus: t.accent.frost,
+  divider: t.rail.border,
+  content1: t.rail.surface,
+  content2: t.rail.raised,
+  content3: t.rail.hover,
+  content4: t.rail.borderStrong,
+  default: {
+    50: t.rail.chrome,
+    100: t.rail.canvas,
+    200: t.rail.raised,
+    300: t.herouiDefault["300"],
+    400: t.herouiDefault["400"],
+    500: t.herouiDefault["500"],
+    600: t.herouiDefault["600"],
+    700: t.rail.muted,
+    800: t.rail.ink,
+    900: t.rail.ink,
+    DEFAULT: t.rail.raised,
+    foreground: t.rail.ink,
+  },
+  primary: {
+    50: t.rail.chrome,
+    100: t.rail.canvas,
+    200: t.rail.surface,
+    300: t.rail.active,
+    400: t.accent.ocean,
+    500: t.controls.btnTop,
+    600: t.accent.ice,
+    700: t.accent.frost,
+    800: t.rail.muted,
+    900: t.rail.ink,
+    DEFAULT: t.accent.ocean,
+    foreground: t.controls.btnInk,
+  },
+  secondary: {
+    DEFAULT: t.accent.ice,
+    foreground: t.rail.chrome,
+  },
+  success: {
+    50: t.rail.popover,
+    100: t.rail.raised,
+    200: t.rail.borderStrong,
+    300: t.accent.green,
+    400: t.accent.green,
+    500: t.accent.green,
+    600: t.accent.green,
+    700: t.accent.green,
+    800: t.rail.ink,
+    900: t.rail.ink,
+    DEFAULT: t.accent.green,
+    foreground: t.rail.chrome,
+  },
+  warning: {
+    50: t.rail.popover,
+    100: t.rail.raised,
+    200: t.rail.borderStrong,
+    300: t.accent.yellow,
+    400: t.accent.yellow,
+    500: t.accent.yellow,
+    600: t.accent.yellow,
+    700: t.accent.yellow,
+    800: t.rail.ink,
+    900: t.rail.ink,
+    DEFAULT: t.accent.yellow,
+    foreground: t.rail.chrome,
+  },
+  danger: {
+    50: t.rail.popover,
+    100: t.rail.raised,
+    200: t.rail.borderStrong,
+    300: t.accent.red,
+    400: t.accent.red,
+    500: t.accent.red,
+    600: t.accent.red,
+    700: t.accent.red,
+    800: t.rail.ink,
+    900: t.rail.ink,
+    DEFAULT: t.accent.red,
+    foreground: t.rail.ink,
+  },
+});
+
+const defaultTheme = themesData[0];
+const heroUiThemes = {
+  dark: {
+    colors: buildHeroUiThemeColors(defaultTheme),
+  },
+};
+
+for (const theme of themesData) {
+  heroUiThemes[`theme-${theme.id}`] = {
+    extend: "dark",
+    colors: buildHeroUiThemeColors(theme),
+  };
+}
 
 /** @type {import('tailwindcss').Config} */
 export default {
@@ -11,30 +116,30 @@ export default {
     extend: {
       colors: {
         rail: {
-          canvas: "#2e3440",
-          chrome: "#272c36",
-          surface: "#343b49",
-          popover: "#323947",
-          raised: "#3b4252",
-          hover: "#434c5e",
-          active: "#3f5268",
-          border: "#434c5e",
-          "border-strong": "#4c566a",
-          input: "#4b566b",
-          ink: "#eceff4",
-          muted: "#d8dee9",
-          subtle: "#97a5bc",
+          canvas: "rgb(var(--rail-canvas) / <alpha-value>)",
+          chrome: "rgb(var(--rail-chrome) / <alpha-value>)",
+          surface: "rgb(var(--rail-surface) / <alpha-value>)",
+          popover: "rgb(var(--rail-popover) / <alpha-value>)",
+          raised: "rgb(var(--rail-raised) / <alpha-value>)",
+          hover: "rgb(var(--rail-hover) / <alpha-value>)",
+          active: "rgb(var(--rail-active) / <alpha-value>)",
+          border: "rgb(var(--rail-border) / <alpha-value>)",
+          "border-strong": "rgb(var(--rail-border-strong) / <alpha-value>)",
+          input: "rgb(var(--rail-input) / <alpha-value>)",
+          ink: "rgb(var(--rail-ink) / <alpha-value>)",
+          muted: "rgb(var(--rail-muted) / <alpha-value>)",
+          subtle: "rgb(var(--rail-subtle) / <alpha-value>)",
         },
         nord: {
-          teal: "#8fbcbb",
-          frost: "#88c0d0",
-          ice: "#81a1c1",
-          ocean: "#5e81ac",
-          red: "#bf616a",
-          orange: "#d08770",
-          yellow: "#ebcb8b",
-          green: "#a3be8c",
-          purple: "#b48ead",
+          teal: "rgb(var(--nord-teal) / <alpha-value>)",
+          frost: "rgb(var(--nord-frost) / <alpha-value>)",
+          ice: "rgb(var(--nord-ice) / <alpha-value>)",
+          ocean: "rgb(var(--nord-ocean) / <alpha-value>)",
+          red: "rgb(var(--nord-red) / <alpha-value>)",
+          orange: "rgb(var(--nord-orange) / <alpha-value>)",
+          yellow: "rgb(var(--nord-yellow) / <alpha-value>)",
+          green: "rgb(var(--nord-green) / <alpha-value>)",
+          purple: "rgb(var(--nord-purple) / <alpha-value>)",
         },
       },
     },
@@ -56,64 +161,7 @@ export default {
           large: "1px",
         },
       },
-      themes: {
-        dark: {
-          colors: {
-            background: "#2e3440",
-            foreground: "#eceff4",
-            focus: "#88c0d0",
-            divider: "#434c5e",
-            content1: "#343b49",
-            content2: "#3b4252",
-            content3: "#434c5e",
-            content4: "#4c566a",
-            default: {
-              50: "#272c36",
-              100: "#2e3440",
-              200: "#3b4252",
-              300: "#637089",
-              400: "#8f9eb8",
-              500: "#aebbd1",
-              600: "#c6d0e0",
-              700: "#d8dee9",
-              800: "#e5e9f0",
-              900: "#eceff4",
-              DEFAULT: "#3b4252",
-              foreground: "#eceff4",
-            },
-            primary: {
-              50: "#243042",
-              100: "#2d3e56",
-              200: "#3a506e",
-              300: "#4a668a",
-              400: "#5e81ac",
-              500: "#7094be",
-              600: "#81a1c1",
-              700: "#88c0d0",
-              800: "#b5d8e3",
-              900: "#dceef4",
-              DEFAULT: "#5e81ac",
-              foreground: "#eceff4",
-            },
-            secondary: {
-              DEFAULT: "#81a1c1",
-              foreground: "#2e3440",
-            },
-            success: {
-              DEFAULT: "#a3be8c",
-              foreground: "#232a1e",
-            },
-            warning: {
-              DEFAULT: "#ebcb8b",
-              foreground: "#2e2615",
-            },
-            danger: {
-              DEFAULT: "#bf616a",
-              foreground: "#eceff4",
-            },
-          },
-        },
-      },
+      themes: heroUiThemes,
     }),
   ],
 };

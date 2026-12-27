@@ -5,12 +5,41 @@
     <link rel="icon" type="image/svg+xml" href="/vite.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Railway Matrix BD</title>
+    <script>
+      (function () {
+        var presets = {
+          nord: ["#2e3440", "#3b4252", "#4c566a", "#88c0d0", "#eceff4", "#97a5bc", "#434c5e", "#5e81ac"],
+          "one-dark": ["#282c34", "#353b47", "#4e5666", "#61afef", "#ebeef5", "#8f99ad", "#3e4452", "#4b83c3"],
+          dracula: ["#282a36", "#383b4e", "#565a73", "#bd93f9", "#f8f8f2", "#a3add0", "#44475a", "#7c5cd6"],
+          catppuccin: ["#1e1e2e", "#313244", "#4d5069", "#89b4fa", "#cdd6f4", "#9399b2", "#3b3d52", "#5b7ec9"],
+          "tokyo-night": ["#24283b", "#333954", "#4f587f", "#7aa2f7", "#e1e7ff", "#8f9bc4", "#3b4261", "#5475c4"],
+          gruvbox: ["#282828", "#3c3836", "#665c54", "#83a598", "#fbf1c7", "#bdae93", "#504945", "#458588"]
+        };
+        var id = "catppuccin";
+        try {
+          var saved = window.localStorage.getItem("railwaymatrix_theme");
+          if (saved && presets[saved]) id = saved;
+        } catch (e) {}
+        var p = presets[id];
+        var root = document.documentElement;
+        root.dataset.theme = id;
+        root.classList.add("dark", "theme-" + id);
+        root.style.setProperty("--splash-bg", p[0]);
+        root.style.setProperty("--splash-badge-bg", p[1]);
+        root.style.setProperty("--splash-badge-border", p[2]);
+        root.style.setProperty("--splash-accent", p[3]);
+        root.style.setProperty("--splash-ink", p[4]);
+        root.style.setProperty("--splash-subtle", p[5]);
+        root.style.setProperty("--splash-track", p[6]);
+        root.style.setProperty("--splash-primary", p[7]);
+      })();
+    </script>
     <style>
       html,
       body {
         margin: 0;
-        background-color: #2e3440;
-        color: #eceff4;
+        background-color: var(--splash-bg, #1e1e2e);
+        color: var(--splash-ink, #cdd6f4);
       }
 
       #boot-splash {
@@ -24,7 +53,7 @@
         gap: 14px;
         padding: 16px;
         box-sizing: border-box;
-        background-color: #2e3440;
+        background-color: var(--splash-bg, #1e1e2e);
         font-family:
           "Inter Variable",
           system-ui,
@@ -52,10 +81,10 @@
         display: flex;
         align-items: center;
         justify-content: center;
-        background-color: #3b4252;
-        border: 1px solid #4c566a;
-        box-shadow: inset 0 1px 0 rgba(236, 239, 244, 0.08);
-        color: #88c0d0;
+        background-color: var(--splash-badge-bg, #313244);
+        border: 1px solid var(--splash-badge-border, #4d5069);
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+        color: var(--splash-accent, #89b4fa);
       }
 
       .boot-splash-title {
@@ -64,13 +93,13 @@
         font-weight: 600;
         letter-spacing: -0.02em;
         line-height: 1.2;
-        color: #eceff4;
+        color: var(--splash-ink, #cdd6f4);
       }
 
       .boot-splash-sub {
         margin: -8px 0 2px;
         font-size: 0.75rem;
-        color: #97a5bc;
+        color: var(--splash-subtle, #9399b2);
         max-width: calc(100vw - 32px);
       }
 
@@ -78,7 +107,7 @@
         width: min(148px, calc(100vw - 48px));
         height: 3px;
         border-radius: 9999px;
-        background: #434c5e;
+        background: var(--splash-track, #3b3d52);
         overflow: hidden;
         position: relative;
       }
@@ -88,7 +117,11 @@
         inset: 0;
         width: 45%;
         border-radius: 9999px;
-        background: linear-gradient(90deg, #5e81ac 0%, #88c0d0 100%);
+        background: linear-gradient(
+          90deg,
+          var(--splash-primary, #5b7ec9) 0%,
+          var(--splash-accent, #89b4fa) 100%
+        );
         animation: boot-splash-slide 1.1s ease-in-out infinite;
       }
 

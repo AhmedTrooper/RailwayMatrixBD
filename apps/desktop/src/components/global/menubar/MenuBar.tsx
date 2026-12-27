@@ -1,11 +1,9 @@
-import { ArrowLeft, ArrowRight, Maximize2, Minus, X } from "lucide-react";
+import { Maximize2, Minus, X } from "lucide-react";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
 
 export default function MenuBar() {
   const [isFullScreen, setIsFullScreen] = useState(false);
-  const navigate = useNavigate();
 
   const startDraggingWindow = async () => {
     try {
@@ -45,7 +43,7 @@ export default function MenuBar() {
   return (
     <header className="menu-bar fixed inset-x-0 top-0 z-40 flex items-center justify-between gap-2 h-8 px-2.5 bg-rail-chrome border-b border-rail-border select-none">
       {/* Authentic macOS-style traffic light window controls */}
-      <div className="group flex items-center gap-2 shrink-0">
+      <div className="group flex items-center gap-2 shrink-0 w-[52px]">
         <button
           type="button"
           onClick={handleWindowClose}
@@ -85,26 +83,7 @@ export default function MenuBar() {
         </span>
       </div>
 
-      <div className="flex items-center gap-0.5 shrink-0">
-        <button
-          type="button"
-          onClick={() => navigate(-1)}
-          aria-label="Go back"
-          title="Back"
-          className="h-6 w-6 flex items-center justify-center rounded hover:bg-rail-hover text-rail-subtle hover:text-rail-ink transition-colors cursor-pointer"
-        >
-          <ArrowLeft size={12} />
-        </button>
-        <button
-          type="button"
-          onClick={() => navigate(1)}
-          aria-label="Go forward"
-          title="Forward"
-          className="h-6 w-6 flex items-center justify-center rounded hover:bg-rail-hover text-rail-subtle hover:text-rail-ink transition-colors cursor-pointer"
-        >
-          <ArrowRight size={12} />
-        </button>
-      </div>
+      <div aria-hidden="true" className="w-[52px] shrink-0" />
     </header>
   );
 }

@@ -19,10 +19,26 @@ interface RouteGraphProps {
 }
 
 const SEGMENT_COLORS = [
-  { stroke: "#5e81ac", fill: "#283546", text: "#88c0d0" },
-  { stroke: "#88c0d0", fill: "#273b43", text: "#8fbcbb" },
-  { stroke: "#a3be8c", fill: "#2d3a2c", text: "#a3be8c" },
-  { stroke: "#ebcb8b", fill: "#3e3729", text: "#ebcb8b" },
+  {
+    stroke: "rgb(var(--nord-ocean))",
+    fill: "var(--graph-pill-0)",
+    text: "rgb(var(--nord-frost))",
+  },
+  {
+    stroke: "rgb(var(--nord-frost))",
+    fill: "var(--graph-pill-1)",
+    text: "rgb(var(--nord-teal))",
+  },
+  {
+    stroke: "rgb(var(--nord-green))",
+    fill: "var(--graph-pill-2)",
+    text: "rgb(var(--nord-green))",
+  },
+  {
+    stroke: "rgb(var(--nord-yellow))",
+    fill: "var(--graph-pill-3)",
+    text: "rgb(var(--nord-yellow))",
+  },
 ];
 
 const formatRelativeAge = (timestamp: number, now: number): string => {
@@ -183,7 +199,7 @@ export default function RouteGraph({
             y1={trackY}
             x2={getStopX(endIndex)}
             y2={trackY}
-            stroke="#4c566a"
+            stroke="rgb(var(--rail-border-strong))"
             strokeWidth={4}
             strokeLinecap="round"
           />
@@ -198,12 +214,12 @@ export default function RouteGraph({
               const drop = Math.min(115, 28 + span * 12);
               const color =
                 edge.status === "available"
-                  ? "#a3be8c"
+                  ? "rgb(var(--nord-green))"
                   : edge.status === "not_on_sale"
-                  ? "#ebcb8b"
+                  ? "rgb(var(--nord-yellow))"
                   : edge.status === "error"
-                  ? "#bf616a"
-                  : "#7b88a1";
+                  ? "rgb(var(--nord-red))"
+                  : "rgb(var(--rail-subtle))";
               const label =
                 edge.status === "available"
                   ? `${edge.availableSeatTotal} seats`
@@ -325,21 +341,21 @@ export default function RouteGraph({
             const isKeyStop = isStart || isEnd || isTransfer;
 
             const fill = isStart
-              ? "#5e81ac"
+              ? "rgb(var(--nord-ocean))"
               : isEnd
-              ? "#a3be8c"
+              ? "rgb(var(--nord-green))"
               : isTransfer
-              ? "#88c0d0"
+              ? "rgb(var(--nord-frost))"
               : isDead
-              ? "#4c566a"
-              : "#2e3440";
+              ? "rgb(var(--rail-border-strong))"
+              : "rgb(var(--rail-canvas))";
             const stroke = isStart
-              ? "#88c0d0"
+              ? "rgb(var(--nord-frost))"
               : isEnd
-              ? "#d8dee9"
+              ? "rgb(var(--rail-ink))"
               : isTransfer
-              ? "#eceff4"
-              : "#7b88a1";
+              ? "rgb(var(--rail-ink))"
+              : "rgb(var(--rail-subtle))";
 
             const timeLabel = isStart
               ? stop.info?.departure_time
@@ -367,7 +383,7 @@ export default function RouteGraph({
                   fontSize={isKeyStop ? 11.5 : 9.5}
                   fontWeight={isKeyStop ? 700 : 500}
                   style={{ paintOrder: "stroke" }}
-                  stroke="#343b49"
+                  stroke="rgb(var(--rail-surface))"
                   strokeWidth={4}
                   strokeLinejoin="round"
                   className={clsx(
@@ -383,7 +399,7 @@ export default function RouteGraph({
                     textAnchor="middle"
                     fontSize={9.5}
                     style={{ paintOrder: "stroke" }}
-                    stroke="#343b49"
+                    stroke="rgb(var(--rail-surface))"
                     strokeWidth={3.5}
                     strokeLinejoin="round"
                     className="fill-rail-muted"
@@ -398,7 +414,7 @@ export default function RouteGraph({
                     textAnchor="middle"
                     fontSize={9}
                     fontWeight={700}
-                    fill="#88c0d0"
+                    fill="rgb(var(--nord-frost))"
                   >
                     START
                   </text>
@@ -410,7 +426,7 @@ export default function RouteGraph({
                     textAnchor="middle"
                     fontSize={9}
                     fontWeight={700}
-                    fill="#a3be8c"
+                    fill="rgb(var(--nord-green))"
                   >
                     DEST
                   </text>
@@ -422,7 +438,7 @@ export default function RouteGraph({
                     textAnchor="middle"
                     fontSize={9}
                     fontWeight={700}
-                    fill="#8fbcbb"
+                    fill="rgb(var(--nord-teal))"
                   >
                     TRANSFER
                   </text>
