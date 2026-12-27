@@ -33,6 +33,7 @@ export const useApplicationStore = create<ApplicationInformation>(
     updateInstalled: false,
     setUpdateInstalled: (s: boolean) => set({ updateInstalled: s }),
     detectUpdate: async () => {
+      set({ errorFoundWhileUpdateChecking: false });
       try {
         // browser dev mode has no tauri runtime, nothing to check
         if (typeof window === "undefined" || !("__TAURI_INTERNALS__" in window))

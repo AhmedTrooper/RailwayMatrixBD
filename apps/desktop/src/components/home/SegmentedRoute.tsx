@@ -2,8 +2,16 @@ import { useEffect, useMemo, useState } from "react";
 import { Alert, Button, Card, CardBody, Spinner } from "@heroui/react";
 import { RefreshCw, Search, Square, Ticket } from "lucide-react";
 import { useAuthorizationStore } from "@/store/AuthorizationStore";
+import { useJourneyStore } from "@/store/journeyStore";
 import { useRouteSearchStore } from "@/store/routeSearchStore";
 import { useTrainStore } from "@/store/trainStore";
+import {
+  expectedParentDepartureDate,
+  getWeekdayShort,
+  isParentDateOffDay,
+  isoToRailwayDate,
+} from "@/utils/journeyDates";
+import { isLoadedRouteMatchingSelection } from "@/utils/routeSelection";
 import { normalizeCity } from "@/utils/seatCacheDb";
 import SegmentedOriginStationDropdown from "./SegmentedOriginStationDropdown";
 import SegmentedDestinationStationDropdown from "./SegmentedDestinationStationDropdown";
@@ -17,6 +25,22 @@ export default function SegmentedRoute() {
   const routeInfoList = useTrainStore(
     (state) => state.userTrainRouteInformationList
   );
+  const stopDayOffsets = useTrainStore((state) => state.stopDayOffsets);
+  const trainInformaton = useTrainStore((state) => state.trainInformaton);
+  const userTrainList = useTrainStore((state) => state.userTrainList);
+  const discoveredParentDates = useTrainStore(
+    (state) => state.discoveredParentDates
+  );
+  const userTrainName = useTrainStore((state) => state.userTrainName);
+  const userTrainModel = useTrainStore((state) => state.userTrainModel);
+  const loadedRouteTrainModel = useTrainStore(
+    (state) => state.loadedRouteTrainModel
+  );
+  const loadedRouteTrainName = useTrainStore(
+    (state) => state.loadedRouteTrainName
+  );
+  const loadedRouteDate = useTrainStore((state) => state.loadedRouteDate);
+  const journeyDate = useJourneyStore((state) => state.journeyDate);
   const token = useAuthorizationStore((state) => state.token);
   const ssdk = useAuthorizationStore((state) => state.ssdk);
   const uudid = useAuthorizationStore((state) => state.uudid);
@@ -50,8 +74,50 @@ export default function SegmentedRoute() {
     return routeList.findIndex((city) => normalizeCity(city) === norm);
   }, [routeList, endStation]);
 
+  const hasMatchingRoute = isLoadedRouteMatchingSelection({
+    userTrainModel,
+    userTrainName,
+    journeyDate,
+    routeList,
+    loadedRouteTrainModel,
+    loadedRouteTrainName,
+    loadedRouteDate,
+  });
+
+  const effectiveParentDate = useMemo(() => {
+    if (!hasMatchingRoute || !journeyDate || startIndex < 0) return null;
+    const computed = expectedParentDepartureDate(
+      journeyDate,
+      stopDayOffsets,
+      startIndex
+    );
+    const key =
+      userTrainModel && routeList[startIndex]
+        ? `${userTrainModel.trim()}|${normalizeCity(routeList[startIndex])}|${journeyDate}`
+        : "";
+    return (key && discoveredParentDates[key]) || computed;
+  }, [
+    hasMatchingRoute,
+    journeyDate,
+    startIndex,
+    stopDayOffsets,
+    userTrainModel,
+    routeList,
+    discoveredParentDates,
+  ]);
+
+  const isConfirmedInTrainList = Boolean(
+    userTrainName && userTrainList.includes(userTrainName)
+  );
+  const isSelectedDateOffDay = Boolean(
+    effectiveParentDate &&
+      !isConfirmedInTrainList &&
+      isParentDateOffDay(effectiveParentDate, trainInformaton?.days)
+  );
+
   const canSearch =
     isAuthorized &&
+    hasMatchingRoute &&
     !isSearching &&
     startIndex >= 0 &&
     endIndex > startIndex;
@@ -75,10 +141,30 @@ export default function SegmentedRoute() {
           </div>
         </div>
 
+        {!hasMatchingRoute && (
+          <Alert color="warning" className="w-full text-xs">
+            Selected train or journey date changed. Click Load Train Route first
+            so stops match the chosen train before searching tickets.
+          </Alert>
+        )}
+
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
           <SegmentedOriginStationDropdown />
           <SegmentedDestinationStationDropdown />
         </div>
+
+        {isSelectedDateOffDay && effectiveParentDate && (
+          <Alert
+            color="warning"
+            data-testid="off-day-warning"
+            className="w-full text-xs"
+          >
+            {userTrainName || "This train"} normally does not run on{" "}
+            {getWeekdayShort(effectiveParentDate)} (
+            {isoToRailwayDate(effectiveParentDate)} — off day). Pick another
+            date unless a special holiday trip is scheduled.
+          </Alert>
+        )}
 
         <div className="flex flex-wrap items-center gap-2">
           <Button

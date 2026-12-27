@@ -3,10 +3,12 @@ import SegmentedRoute from "@/components/home/SegmentedRoute";
 import TrainDetails from "@/components/home/TrainDetails";
 import TrainForm from "@/components/home/TrainForm";
 import { useAuthorizationStore } from "@/store/AuthorizationStore";
+import { useJourneyStore } from "@/store/journeyStore";
 import { useLayoutStore } from "@/store/layoutStore";
 import { useRouteSearchStore } from "@/store/routeSearchStore";
 import { useTrainStore } from "@/store/trainStore";
 import { isoToRailwayDate, maxBookableIsoDate } from "@/utils/journeyDates";
+import { isLoadedRouteMatchingSelection } from "@/utils/routeSelection";
 import { Button } from "@heroui/react";
 import clsx from "clsx";
 import {
@@ -17,12 +19,19 @@ import {
   ShieldCheck,
   Timer,
 } from "lucide-react";
-import { isEmpty } from "lodash";
 
 export default function Home() {
   const routeList = useTrainStore((state) => state.routeList);
-  const trainInformaton = useTrainStore((state) => state.trainInformaton);
   const userTrainName = useTrainStore((state) => state.userTrainName);
+  const userTrainModel = useTrainStore((state) => state.userTrainModel);
+  const loadedRouteTrainModel = useTrainStore(
+    (state) => state.loadedRouteTrainModel
+  );
+  const loadedRouteTrainName = useTrainStore(
+    (state) => state.loadedRouteTrainName
+  );
+  const loadedRouteDate = useTrainStore((state) => state.loadedRouteDate);
+  const journeyDate = useJourneyStore((state) => state.journeyDate);
   const routeSearchResult = useRouteSearchStore((state) => state.result);
 
   const token = useAuthorizationStore((state) => state.token);
@@ -41,10 +50,20 @@ export default function Home() {
     }
   };
 
-  const hasTrainView = Boolean(trainInformaton) || !isEmpty(routeList);
+  const hasMatchingRoute = isLoadedRouteMatchingSelection({
+    userTrainModel,
+    userTrainName,
+    journeyDate,
+    routeList,
+    loadedRouteTrainModel,
+    loadedRouteTrainName,
+    loadedRouteDate,
+  });
+
+  const hasTrainView = hasMatchingRoute;
   const step1Done = Boolean(userTrainName);
-  const step2Done = !isEmpty(routeList);
-  const step3Done = routeSearchResult?.status === "found";
+  const step2Done = hasMatchingRoute;
+  const step3Done = hasMatchingRoute && routeSearchResult?.status === "found";
 
   const openThroughDate = isoToRailwayDate(maxBookableIsoDate());
 
@@ -159,7 +178,7 @@ export default function Home() {
         </div>
       )}
 
-      {isEmpty(routeList) && <CacheRefreshAdvisory />}
+      {!hasMatchingRoute && <CacheRefreshAdvisory />}
 
       {hasTrainView ? (
         <div className="grid w-full min-w-0 gap-4 xl:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] xl:items-start">
@@ -169,7 +188,7 @@ export default function Home() {
           <div className="grid w-full min-w-0 content-start gap-3">
             <TrainDetails />
           </div>
-          {!isEmpty(routeList) && (
+          {hasMatchingRoute && (
             <div className="grid w-full min-w-0 content-start gap-3 xl:col-span-2">
               <SegmentedRoute />
             </div>

@@ -1,4 +1,5 @@
 import { ReactNode, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 import clsx from "clsx";
 import {
   KeyRound,
@@ -15,7 +16,7 @@ import AuthorizationComponent from "@/components/home/AuthorizationComponent";
 import { useAuthorizationStore } from "@/store/AuthorizationStore";
 import { useLayoutStore } from "@/store/layoutStore";
 import { useApplicationStore } from "@/store/ApplicationStore";
-import { openExternalUrl } from "@/utils/http";
+import { isTauriRuntime, openExternalUrl } from "@/utils/http";
 
 interface AuthSidebarShellProps {
   children: ReactNode;
@@ -26,6 +27,7 @@ export default function AuthSidebarShell({
   children,
   hasDesktopTitlebar,
 }: AuthSidebarShellProps) {
+  const navigate = useNavigate();
   const sidebarOpen = useLayoutStore((state) => state.sidebarOpen);
   const setSidebarOpen = useLayoutStore((state) => state.setSidebarOpen);
   const toggleSidebar = useLayoutStore((state) => state.toggleSidebar);
@@ -42,7 +44,17 @@ export default function AuthSidebarShell({
     (state) => state.isUpdateAvailable
   );
   const updateMetadata = useApplicationStore((state) => state.updateMetadata);
+  const pendingUpdate = useApplicationStore((state) => state.pendingUpdate);
   const releaseUrl = updateMetadata?.release_url;
+
+  const handleOpenUpdate = () => {
+    setMobileMenuOpen(false);
+    if (isTauriRuntime() && pendingUpdate) {
+      navigate("/update");
+    } else if (releaseUrl) {
+      void openExternalUrl(releaseUrl);
+    }
+  };
 
   useEffect(() => {
     if (!mobileMenuOpen) return;
@@ -188,10 +200,10 @@ export default function AuthSidebarShell({
                   <FaYoutube size={15} className="text-rose-400 shrink-0" />
                   <span>Tutorial</span>
                 </button>
-                {isUpdateAvailable && releaseUrl && (
+                {isUpdateAvailable && (pendingUpdate || releaseUrl) && (
                   <button
                     type="button"
-                    onClick={() => void openExternalUrl(releaseUrl)}
+                    onClick={handleOpenUpdate}
                     className="flex items-center gap-2 rounded-lg px-2.5 py-2 text-xs font-semibold text-amber-300 bg-amber-500/15 border border-amber-400/30 hover:bg-amber-500/20 transition-colors text-left cursor-pointer"
                   >
                     <CiWarning size={16} className="shrink-0" />
@@ -253,10 +265,10 @@ export default function AuthSidebarShell({
           </div>
 
           <div className="flex items-center gap-1.5 shrink-0">
-            {isUpdateAvailable && releaseUrl && (
+            {isUpdateAvailable && (pendingUpdate || releaseUrl) && (
               <button
                 type="button"
-                onClick={() => void openExternalUrl(releaseUrl)}
+                onClick={handleOpenUpdate}
                 className="flex items-center gap-1 rounded-full border border-amber-400/30 bg-amber-500/15 px-2.5 py-1 text-[11px] font-semibold text-amber-300 shrink-0 hover:bg-amber-500/25 transition-colors cursor-pointer"
               >
                 <CiWarning size={13} className="shrink-0" />

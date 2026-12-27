@@ -4,6 +4,14 @@ import { DatePicker, DateValue } from "@heroui/react";
 import { getLocalTimeZone, today } from "@internationalized/date";
 import { POPOVER_FAST_MOTION_PROPS } from "@/utils/dropdownConfig";
 
+const getDhakaToday = () => {
+  try {
+    return today("Asia/Dhaka");
+  } catch {
+    return today(getLocalTimeZone());
+  }
+};
+
 export default function DatePickerComponent() {
   const journeyDateGenerator = useJourneyStore(
     (state) => state.journeyDateGenerator
@@ -14,10 +22,12 @@ export default function DatePickerComponent() {
 
   useEffect(() => {
     if (journeyDate) return;
-    const currentDate = today(getLocalTimeZone());
+    const currentDate = getDhakaToday();
     journeyDateGenerator(currentDate);
     setPickedDate(currentDate);
   }, [journeyDate, journeyDateGenerator, setPickedDate]);
+
+  const dhakaToday = getDhakaToday();
 
   return (
     <DatePicker
@@ -38,11 +48,12 @@ export default function DatePickerComponent() {
         },
       }}
       //@ts-ignore
-      value={pickedDate ? pickedDate : today(getLocalTimeZone())}
-      minValue={today(getLocalTimeZone())}
+      value={pickedDate ? pickedDate : dhakaToday}
+      minValue={dhakaToday}
       onChange={(newDate: DateValue | null) => {
-        journeyDateGenerator(newDate);
-        setPickedDate(newDate);
+        const effectiveDate = newDate ?? getDhakaToday();
+        journeyDateGenerator(effectiveDate);
+        setPickedDate(effectiveDate);
       }}
     />
   );

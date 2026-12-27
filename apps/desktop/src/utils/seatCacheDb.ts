@@ -7,7 +7,8 @@ export const RECOMMEND_FORCE_REFRESH_MS = 5 * 60 * 1000; // 5 minutes
 const SQLITE_DB_PATH = "sqlite:railway_matrix_cache.db";
 const LOCAL_STORAGE_KEY = "railwaymatrix_seat_cache_v1";
 
-export const normalizeCity = (city: string): string => city.trim().toLowerCase();
+export const normalizeCity = (city: string): string =>
+  city.trim().toLowerCase().replace(/[\s_]+/g, " ");
 
 export const extractTrainModelFromTripNumber = (
   tripNumber: string
@@ -226,6 +227,8 @@ export const upsertCachedSegments = async (
   const db = await getSqliteDb();
   if (db) {
     try {
+      const cutoff = now - CACHE_TTL_MS;
+      await db.execute("DELETE FROM seat_cache WHERE fetched_at < $1", [cutoff]);
       for (const r of records) {
         await db.execute(
           `INSERT INTO seat_cache (
@@ -364,12 +367,22 @@ export const parseAndCacheTripsPayload = async (
     data?: {
       trains?: RawTrainEntry[];
       recommendations?: RawRecommendation[];
-    };
+    } | null;
   } | null;
 
-  const trains = Array.isArray(payload?.data?.trains) ? payload!.data!.trains! : [];
-  const rawRecs = Array.isArray(payload?.data?.recommendations)
-    ? payload!.data!.recommendations!
+  // Reject malformed or soft-error HTTP 200 envelopes (e.g. `{ data: null }` or
+  // `{ error: ... }`) so we NEVER synthesize/cache a false 0-seat record.
+  if (!Array.isArray(payload?.data?.trains)) {
+    return {
+      targetRecord: null,
+      recommendations: [],
+      allRecords: [],
+    };
+  }
+
+  const trains = payload.data.trains;
+  const rawRecs = Array.isArray(payload.data.recommendations)
+    ? payload.data.recommendations
     : [];
 
   const recommendations: RecommendationHint[] = rawRecs

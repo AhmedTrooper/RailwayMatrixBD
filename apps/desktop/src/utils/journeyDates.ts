@@ -42,8 +42,14 @@ export const computeDayOffsets = (
       if (t == null) continue;
       const min = toMinutes(t);
       if (min === null) continue;
-      if (prev !== -1 && min < prev) day++;
-      prev = min;
+      // Only treat a genuine wrap (>3h backwards jump, e.g. evening -> after midnight)
+      // as a midnight crossing so a 1–5 minute timetable typo never shifts dates by +1 day.
+      if (prev !== -1 && prev - min > 180) {
+        day++;
+      }
+      if (prev === -1 || min >= prev || prev - min > 180) {
+        prev = min;
+      }
     }
     offsets.push(day);
   }
@@ -104,6 +110,29 @@ export const expectedParentDepartureDate = (
   offsets: number[] | null,
   startIndex: number
 ): string => shiftIsoDate(pickedIso, -(offsets?.[startIndex] ?? 0));
+
+const WEEKDAYS_SHORT = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"] as const;
+
+/** Short weekday ("Sun".."Sat") for an ISO date ("YYYY-MM-DD"). */
+export const getWeekdayShort = (isoDate: string): string => {
+  const d = new Date(`${isoDate}T00:00:00Z`);
+  return WEEKDAYS_SHORT[d.getUTCDay()];
+};
+
+/**
+ * Returns true if `parentIsoDate`'s weekday is NOT in `runningDays` (train off-day).
+ * Returns false if runningDays is empty/unknown so we never show false warnings.
+ */
+export const isParentDateOffDay = (
+  parentIsoDate: string | null | undefined,
+  runningDays: string[] | null | undefined
+): boolean => {
+  if (!parentIsoDate || !Array.isArray(runningDays) || runningDays.length === 0) {
+    return false;
+  }
+  const dayLower = getWeekdayShort(parentIsoDate).toLowerCase();
+  return !runningDays.some((d) => d.trim().toLowerCase() === dayLower);
+};
 
 // Bangladesh Railway advance booking window transition (official notice):
 // - Up to 28 Dec 2026: 10 days ahead

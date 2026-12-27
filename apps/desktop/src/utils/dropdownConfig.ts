@@ -8,13 +8,25 @@ export const isBoundaryKey = (key: string | number | null | undefined): boolean 
 export const AUTOCOMPLETE_MAX_LISTBOX_HEIGHT = 200;
 export const AUTOCOMPLETE_ITEM_HEIGHT = 40;
 
+const normalizeFilterText = (value: string): string =>
+  value.trim().toLowerCase().replace(/[\s_]+/g, " ");
+
+export const AUTOCOMPLETE_STATION_FILTER = (
+  textValue: string,
+  inputValue: string
+): boolean => {
+  const needle = normalizeFilterText(inputValue);
+  if (!needle) return true;
+  return normalizeFilterText(textValue).includes(needle);
+};
+
 export const AUTOCOMPLETE_DEFAULT_FILTER = (
   textValue: string,
   inputValue: string
 ): boolean => {
   if (!inputValue) return true;
   if (textValue.startsWith("▲ Start") || textValue === "▼ End") return true;
-  return textValue.toLowerCase().includes(inputValue.trim().toLowerCase());
+  return AUTOCOMPLETE_STATION_FILTER(textValue, inputValue);
 };
 
 export const POPOVER_FAST_MOTION_PROPS = {

@@ -16,6 +16,7 @@ import {
   SearchProgress,
   findBestSegmentedRoute,
 } from "@/utils/routeSearchEngine";
+import { isLoadedRouteMatchingSelection } from "@/utils/routeSelection";
 import { useAuthorizationStore } from "./AuthorizationStore";
 import { useJourneyStore } from "./journeyStore";
 import { useTrainStore } from "./trainStore";
@@ -43,6 +44,7 @@ interface RouteSearchStore {
   setStartStation: (station: string | null) => void;
   setEndStation: (station: string | null) => void;
   syncFromLoadedRoute: (routeList: string[]) => void;
+  resetSearch: () => void;
   stopSearch: () => void;
   startSearch: (options?: { forceRefresh?: boolean }) => Promise<void>;
 }
@@ -63,6 +65,10 @@ export const useRouteSearchStore = create<RouteSearchStore>((set, get) => ({
   abortController: null,
 
   setStartStation: (station: string | null) => {
+    const prevController = get().abortController;
+    if (prevController) {
+      prevController.abort();
+    }
     const routeList = useTrainStore.getState().routeList;
     const { endStation } = get();
     const startIdx = findCityIndex(routeList, station);
@@ -73,18 +79,30 @@ export const useRouteSearchStore = create<RouteSearchStore>((set, get) => ({
         ? endStation
         : null;
 
-    set({
+    set((state) => ({
+      activeRunId: state.activeRunId + 1,
+      abortController: null,
+      isSearching: false,
+      progress: null,
       startStation: station,
       endStation: nextEnd,
       result: null,
-    });
+    }));
   },
 
   setEndStation: (station: string | null) => {
-    set({
+    const prevController = get().abortController;
+    if (prevController) {
+      prevController.abort();
+    }
+    set((state) => ({
+      activeRunId: state.activeRunId + 1,
+      abortController: null,
+      isSearching: false,
+      progress: null,
       endStation: station,
       result: null,
-    });
+    }));
   },
 
   syncFromLoadedRoute: (routeList: string[]) => {
@@ -118,6 +136,22 @@ export const useRouteSearchStore = create<RouteSearchStore>((set, get) => ({
     }));
   },
 
+  resetSearch: () => {
+    const prevController = get().abortController;
+    if (prevController) {
+      prevController.abort();
+    }
+    set((state) => ({
+      activeRunId: state.activeRunId + 1,
+      abortController: null,
+      isSearching: false,
+      progress: null,
+      result: null,
+      startStation: null,
+      endStation: null,
+    }));
+  },
+
   stopSearch: () => {
     const { abortController, activeRunId } = get();
     if (abortController) {
@@ -139,6 +173,7 @@ export const useRouteSearchStore = create<RouteSearchStore>((set, get) => ({
   },
 
   startSearch: async (options) => {
+    if (get().isSearching) return;
     const forceRefresh = Boolean(options?.forceRefresh);
     const authStore = useAuthorizationStore.getState();
     const trainStore = useTrainStore.getState();
@@ -154,17 +189,35 @@ export const useRouteSearchStore = create<RouteSearchStore>((set, get) => ({
       return;
     }
 
-    const { userTrainName, userTrainModel, routeList, stopDayOffsets } =
-      trainStore;
+    const {
+      userTrainName,
+      userTrainModel,
+      routeList,
+      stopDayOffsets,
+      loadedRouteTrainModel,
+      loadedRouteTrainName,
+      loadedRouteDate,
+    } = trainStore;
     const journeyDate = journeyStore.journeyDate;
     const { startStation, endStation } = get();
 
-    if (!userTrainName || !userTrainModel || !journeyDate || routeList.length < 2) {
+    const hasMatchingRoute = isLoadedRouteMatchingSelection({
+      userTrainModel,
+      userTrainName,
+      journeyDate,
+      routeList,
+      loadedRouteTrainModel,
+      loadedRouteTrainName,
+      loadedRouteDate,
+    });
+
+    if (!userTrainName || !userTrainModel || !journeyDate || !hasMatchingRoute) {
       addToast({
         title: "Load train route first",
-        description: "Select a train and date, then click Load Train Route.",
+        description:
+          "Selected train or journey date changed. Click Load Train Route before searching tickets.",
         color: "warning",
-        timeout: 3000,
+        timeout: 3500,
       });
       return;
     }
@@ -381,3 +434,24 @@ export const useRouteSearchStore = create<RouteSearchStore>((set, get) => ({
     }
   },
 }));
+
+// If credentials are cleared or incomplete while a search is running, abort immediately
+// so no unauthenticated requests are sent.
+useAuthorizationStore.subscribe((state) => {
+  const hasAuth = Boolean(state.token && state.ssdk && state.uudid);
+  if (!hasAuth) {
+    const search = useRouteSearchStore.getState();
+    if (search.isSearching || search.abortController) {
+      if (search.abortController) {
+        search.abortController.abort();
+      }
+      useRouteSearchStore.setState((prev) => ({
+        activeRunId: prev.activeRunId + 1,
+        abortController: null,
+        isSearching: false,
+        progress: null,
+        result: makeStoppedResult(),
+      }));
+    }
+  }
+});

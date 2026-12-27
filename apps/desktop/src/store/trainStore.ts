@@ -15,21 +15,31 @@ import {
   normalizeCity,
   parseAndCacheTripsPayload,
 } from "@/utils/seatCacheDb";
+import { extractTrainModelNumber } from "@/utils/routeSelection";
 import { useRouteSearchStore } from "./routeSearchStore";
 
 type UserTrainStore = {
-  userTrainList: string[] | [];
+  userTrainList: string[];
   routeList: string[];
   // Days after stop 0's departure date on which the train leaves each stop.
   stopDayOffsets: number[] | null;
   userTrainModel: string | null;
   userTrainName: string | null;
+  loadedRouteTrainModel: string | null;
+  loadedRouteTrainName: string | null;
+  loadedRouteDate: string | null;
+  routeFetchSeq: number;
+  routeAbortController: AbortController | null;
+  trainListFetchSeq: number;
+  trainListAbortController: AbortController | null;
   lastRecommendations: RecommendationHint[];
   discoveredParentDates: Record<string, string>;
-  setUserTrainList: (trainList: string[] | []) => void;
-  setUserRouteList: (routeList: string[] | []) => void;
+  setUserTrainList: (trainList: string[]) => void;
+  setUserRouteList: (routeList: string[]) => void;
   setUserTrainModel: (model: string | null) => void;
   setUserTrainName: (trainName: string | null) => void;
+  clearLoadedRoute: () => void;
+  clearDiscoveredTrains: () => void;
   userTrainRouteInformationList: UserTrainRouteInformationList | [];
   hasTrainBeenSearchedOnce: boolean;
   isTrainFetchingLoading: boolean;
@@ -74,6 +84,20 @@ export const useTrainStore = create<UserTrainStore>((set, get) => ({
 
   userTrainName: null,
 
+  loadedRouteTrainModel: null,
+
+  loadedRouteTrainName: null,
+
+  loadedRouteDate: null,
+
+  routeFetchSeq: 0,
+
+  routeAbortController: null,
+
+  trainListFetchSeq: 0,
+
+  trainListAbortController: null,
+
   routeList: [],
 
   stopDayOffsets: null,
@@ -104,14 +128,78 @@ export const useTrainStore = create<UserTrainStore>((set, get) => ({
 
   setUserRouteList: (allRoutes) => set({ routeList: allRoutes }),
 
-  setUserTrainModel: (model: string | null) => set({ userTrainModel: model }),
+  clearLoadedRoute: () => {
+    const prevController = get().routeAbortController;
+    if (prevController) {
+      prevController.abort();
+    }
+    set((state) => ({
+      routeFetchSeq: state.routeFetchSeq + 1,
+      routeAbortController: null,
+      isRouteLoading: false,
+      routeList: [],
+      stopDayOffsets: null,
+      trainInformaton: null,
+      offDays: [],
+      userTrainRouteInformationList: [],
+      showRouteInformation: false,
+      loadedRouteTrainModel: null,
+      loadedRouteTrainName: null,
+      loadedRouteDate: null,
+    }));
+    useRouteSearchStore.getState().resetSearch();
+  },
 
-  setUserTrainName: (name: string | null) =>
+  clearDiscoveredTrains: () => {
+    const prevController = get().trainListAbortController;
+    if (prevController) {
+      prevController.abort();
+    }
+    set((state) => ({
+      trainListFetchSeq: state.trainListFetchSeq + 1,
+      trainListAbortController: null,
+      isTrainFetchingLoading: false,
+      userTrainList: [],
+      hasTrainBeenSearchedOnce: false,
+      lastRecommendations: [],
+    }));
+  },
+
+  setUserTrainModel: (model: string | null) => {
+    const { userTrainModel, loadedRouteTrainModel } = get();
+    const shouldClearRoute =
+      model !== userTrainModel &&
+      (loadedRouteTrainModel !== null || get().routeList.length > 0);
+    if (shouldClearRoute) {
+      get().clearLoadedRoute();
+    }
+    set({ userTrainModel: model });
+  },
+
+  setUserTrainName: (name: string | null) => {
+    const prevName = get().userTrainName;
+    if (name !== prevName) {
+      get().clearLoadedRoute();
+    }
     set({
       userTrainName: name,
-    }),
+      userTrainModel: extractTrainModelNumber(name),
+    });
+  },
 
   fetchUserTrainList: async () => {
+    const prevController = get().trainListAbortController;
+    if (prevController) {
+      prevController.abort();
+    }
+    const controller = new AbortController();
+    const seq = get().trainListFetchSeq + 1;
+    set({
+      trainListFetchSeq: seq,
+      trainListAbortController: controller,
+      isTrainFetchingLoading: true,
+    });
+
     try {
       const journeyStore = useJourneyStore.getState();
       const authorizationStore = useAuthorizationStore.getState();
@@ -123,9 +211,19 @@ export const useTrainStore = create<UserTrainStore>((set, get) => ({
       const tempUrl = `https://railspaapi.shohoz.com/v1.0/web/bookings/search-trips-v2?from_city=${encodeURIComponent(origin)}&to_city=${encodeURIComponent(destination)}&date_of_journey=${encodeURIComponent(formattedDate)}&seat_class=SHULOV`;
       const response = await fetch(tempUrl, {
         headers: railwayAuthHeaders(authorizationStore),
+        signal: controller.signal,
       });
+
+      if (controller.signal.aborted || get().trainListFetchSeq !== seq) {
+        return;
+      }
+
       if (response.status === 200) {
         const responseObject = await response.json();
+        if (controller.signal.aborted || get().trainListFetchSeq !== seq) {
+          return;
+        }
+
         const trains = (responseObject?.data?.trains || []).map((train: any) =>
           String(train?.trip_number || "").trim()
         );
@@ -137,6 +235,10 @@ export const useTrainStore = create<UserTrainStore>((set, get) => ({
           destination,
           journeyIso
         );
+
+        if (controller.signal.aborted || get().trainListFetchSeq !== seq) {
+          return;
+        }
 
         const nextParentDates = { ...get().discoveredParentDates };
         for (const rec of parsed.allRecords) {
@@ -177,6 +279,13 @@ export const useTrainStore = create<UserTrainStore>((set, get) => ({
         });
       }
     } catch (e: any) {
+      if (
+        controller.signal.aborted ||
+        get().trainListFetchSeq !== seq ||
+        e?.name === "AbortError"
+      ) {
+        return;
+      }
       addToast({
         title: "Request error",
         description: e.toString(),
@@ -184,31 +293,64 @@ export const useTrainStore = create<UserTrainStore>((set, get) => ({
         timeout: 2000,
       });
     } finally {
-      get().setIsTrainFetchingLoading(false);
+      if (get().trainListFetchSeq === seq) {
+        set({
+          isTrainFetchingLoading: false,
+          trainListAbortController: null,
+        });
+      }
     }
   },
 
   fetchUserTrainInformation: async () => {
     if (get().isRouteLoading) return;
-    set({ isRouteLoading: true });
+    const journeyStore = useJourneyStore.getState();
+    const requestTrainModel = get().userTrainModel;
+    const requestTrainName = get().userTrainName;
+    const requestJourneyDate = journeyStore.journeyDate;
+    const originCity = journeyStore.originStation || "";
+
+    if (!requestTrainModel || !requestTrainName || !requestJourneyDate) {
+      addToast({
+        title: "Date or Train Name error",
+        description:
+          "Make sure you set both journey date and train name correctly.",
+        color: "danger",
+        timeout: 3000,
+      });
+      return;
+    }
+
+    const prevController = get().routeAbortController;
+    if (prevController) {
+      prevController.abort();
+    }
+    const controller = new AbortController();
+    const seq = get().routeFetchSeq + 1;
+    useRouteSearchStore.getState().resetSearch();
+    set({
+      routeFetchSeq: seq,
+      routeAbortController: controller,
+      isRouteLoading: true,
+      routeList: [],
+      stopDayOffsets: null,
+      trainInformaton: null,
+      offDays: [],
+      userTrainRouteInformationList: [],
+      showRouteInformation: false,
+      loadedRouteTrainModel: null,
+      loadedRouteTrainName: null,
+      loadedRouteDate: null,
+    });
+
     try {
-      const journeyStore = useJourneyStore.getState();
-      const userTrainModel = get().userTrainModel;
-      const journeyDate = journeyStore.journeyDate;
-      const originCity = journeyStore.originStation || "";
       const discoveredKey =
-        userTrainModel && originCity && journeyDate
-          ? `${userTrainModel.trim()}|${normalizeCity(originCity)}|${journeyDate}`
+        requestTrainModel && originCity && requestJourneyDate
+          ? `${requestTrainModel.trim()}|${normalizeCity(originCity)}|${requestJourneyDate}`
           : "";
       const routeDepartureDate =
         (discoveredKey && get().discoveredParentDates[discoveredKey]) ||
-        journeyDate;
-
-      set({
-        trainInformaton: null,
-        offDays: [],
-        userTrainRouteInformationList: [],
-      });
+        requestJourneyDate;
 
       const response = await fetch(
         "https://railspaapi.shohoz.com/v1.0/web/train-routes",
@@ -218,33 +360,53 @@ export const useTrainStore = create<UserTrainStore>((set, get) => ({
             "Content-Type": "application/json",
           },
           body: JSON.stringify({
-            model: userTrainModel,
+            model: requestTrainModel,
             departure_date_time: routeDepartureDate,
           }),
+          signal: controller.signal,
         }
       );
 
+      if (controller.signal.aborted || get().routeFetchSeq !== seq) {
+        return;
+      }
+
       if (response.status === 200) {
+        const routeDataObject = await response.json();
+        if (controller.signal.aborted || get().routeFetchSeq !== seq) {
+          return;
+        }
+
+        const routes = routeDataObject?.data?.routes;
+        if (!Array.isArray(routes) || routes.length < 2) {
+          addToast({
+            title: "Route unavailable",
+            description:
+              "No valid stop list returned for this train and date. Try another date or train.",
+            color: "warning",
+            timeout: 2500,
+          });
+          return;
+        }
+
+        const cityList = routes.map((route: { city: string }) => route.city);
+        const offsets = computeDayOffsets(routes);
+        set({
+          trainInformaton: routeDataObject.data,
+          userTrainRouteInformationList: routes,
+          routeList: cityList,
+          stopDayOffsets: offsets,
+          loadedRouteTrainModel: requestTrainModel,
+          loadedRouteTrainName: requestTrainName,
+          loadedRouteDate: requestJourneyDate,
+        });
+        useRouteSearchStore.getState().syncFromLoadedRoute(cityList);
         addToast({
           title: "Route loaded",
           description: "Select your starting and destination stops below.",
           color: "success",
           timeout: 1500,
         });
-        const routeDataObject = await response.json();
-        set({ trainInformaton: routeDataObject.data });
-
-        const routes = routeDataObject?.data?.routes;
-        if (!Array.isArray(routes)) return;
-
-        set({ userTrainRouteInformationList: routes });
-        const cityList = routes.map((route: { city: string }) => route.city);
-        const offsets = computeDayOffsets(routes);
-        set({
-          routeList: cityList,
-          stopDayOffsets: offsets,
-        });
-        useRouteSearchStore.getState().syncFromLoadedRoute(cityList);
       } else {
         addToast({
           title: "Request Error",
@@ -254,6 +416,13 @@ export const useTrainStore = create<UserTrainStore>((set, get) => ({
         });
       }
     } catch (error) {
+      if (
+        controller.signal.aborted ||
+        get().routeFetchSeq !== seq ||
+        (error instanceof Error && error.name === "AbortError")
+      ) {
+        return;
+      }
       addToast({
         title: "Error occurred",
         description: error instanceof Error ? error.message : "Try again...",
@@ -261,15 +430,15 @@ export const useTrainStore = create<UserTrainStore>((set, get) => ({
         timeout: 3000,
       });
     } finally {
-      set({ isRouteLoading: false });
+      if (get().routeFetchSeq === seq) {
+        set({ isRouteLoading: false, routeAbortController: null });
+      }
     }
   },
 
   extractTrainModel: (train: string) => {
-    const match = train.match(/\((\d+)\)/);
-    if (match) {
-      set({ userTrainModel: match[1] });
-    }
+    const model = extractTrainModelNumber(train);
+    get().setUserTrainModel(model);
   },
 
   validateAndFetchTrain: async () => {
@@ -330,11 +499,15 @@ export const useTrainStore = create<UserTrainStore>((set, get) => ({
     }
 
     if (isJourneyInfoValid) {
+      trainStore.clearLoadedRoute();
       trainStore.setUserTrainName(null);
       trainStore.setUserTrainModel(null);
-      trainStore.setUserTrainList([]);
-      trainStore.setIsTrainFetchingLoading(true);
-      trainStore.setHasTrainBeenSearchedOnce(true);
+      set({
+        userTrainList: [],
+        lastRecommendations: [],
+        isTrainFetchingLoading: true,
+        hasTrainBeenSearchedOnce: true,
+      });
 
       addToast({
         title: "Request sent",
@@ -367,3 +540,36 @@ export const useTrainStore = create<UserTrainStore>((set, get) => ({
     setOffDays(offDays);
   },
 }));
+
+// Keep train selection, loaded route, and discovered train lists strictly in sync
+// with journey date and corridor inputs so stale data can never be searched.
+useJourneyStore.subscribe((state, prev) => {
+  if (state.journeyDate !== prev.journeyDate && prev.journeyDate !== null) {
+    const train = useTrainStore.getState();
+    train.clearDiscoveredTrains();
+    train.setUserTrainName(null);
+    train.clearLoadedRoute();
+    return;
+  }
+
+  if (
+    state.originStation !== prev.originStation ||
+    state.destinationStation !== prev.destinationStation
+  ) {
+    const train = useTrainStore.getState();
+    train.clearDiscoveredTrains();
+    train.setUserTrainName(null);
+    train.clearLoadedRoute();
+  }
+});
+
+// Abort any in-flight Find Trains request if credentials are cleared.
+useAuthorizationStore.subscribe((state) => {
+  const hasAuth = Boolean(state.token && state.ssdk && state.uudid);
+  if (!hasAuth) {
+    const train = useTrainStore.getState();
+    if (train.isTrainFetchingLoading || train.trainListAbortController) {
+      train.clearDiscoveredTrains();
+    }
+  }
+});

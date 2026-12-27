@@ -31,10 +31,16 @@ type TrainListItem = {
 
 export default function MannualTrainSelection() {
   const items = useJourneyStore((state) => state.formattedTrainList);
+  const clearCorridorStations = useJourneyStore(
+    (state) => state.clearCorridorStations
+  );
   const setUserTrainName = useTrainStore((state) => state.setUserTrainName);
   const userTrainName = useTrainStore((state) => state.userTrainName);
   const extractTrainModel = useTrainStore((state) => state.extractTrainModel);
   const setUserTrainModel = useTrainStore((state) => state.setUserTrainModel);
+  const clearDiscoveredTrains = useTrainStore(
+    (state) => state.clearDiscoveredTrains
+  );
 
   const selectedKey = items.find((item) => item.label === userTrainName)?.key;
 
@@ -94,6 +100,11 @@ export default function MannualTrainSelection() {
         const selected = items.find((item) => String(item.key) === String(key));
         if (!selected) return;
         const trainName = String(selected.label);
+        if (trainName === userTrainName) return;
+        // Switching to a manual train clears corridor origin/destination and
+        // the old corridor's Available Trains list so unrelated stations aren't left behind.
+        clearCorridorStations();
+        clearDiscoveredTrains();
         setUserTrainName(trainName);
         extractTrainModel(trainName);
       }}

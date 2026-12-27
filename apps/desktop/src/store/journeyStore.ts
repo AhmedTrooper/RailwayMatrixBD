@@ -15,6 +15,7 @@ interface JourneyState {
   destinationStation: string | null;
   setOriginStation: (station: string | null) => void;
   setDestinationStation: (station: string | null) => void;
+  clearCorridorStations: () => void;
   originStationList: StationListForDropdown | [];
   setOriginStationList: (list: any) => void;
   destinationStationList: StationListForDropdown | [];
@@ -44,6 +45,8 @@ export const useJourneyStore = create<JourneyState>((set, get) => ({
   setOriginStation: (station: string | null) => set({ originStation: station }),
   setDestinationStation: (station: string | null) =>
     set({ destinationStation: station }),
+  clearCorridorStations: () =>
+    set({ originStation: null, destinationStation: null }),
   selectedDate: null,
   seatClass: "SHULOV",
   originStationList: [],
@@ -73,7 +76,10 @@ export const useJourneyStore = create<JourneyState>((set, get) => ({
     "Dec",
   ],
   journeyDateGenerator: (date: DateValue | null) => {
-    if (!date) return;
+    if (!date) {
+      set({ formattedJourneyDate: null, journeyDate: null });
+      return;
+    }
     const paddedDay = String(date.day).padStart(2, "0");
     const paddedMonth = String(date.month).padStart(2, "0");
     const tempDate = `${date.year}-${paddedMonth}-${paddedDay}`;

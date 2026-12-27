@@ -9,6 +9,7 @@ import {
   AUTOCOMPLETE_MAX_LISTBOX_HEIGHT,
   AUTOCOMPLETE_POPOVER_PROPS,
   AUTOCOMPLETE_SCROLL_SHADOW_FLOW_PROPS,
+  AUTOCOMPLETE_STATION_FILTER,
   OPTION_ITEM_CLASSNAMES,
   OPTION_ITEM_CLASS_FLOW,
 } from "@/utils/dropdownConfig";
@@ -22,6 +23,7 @@ export default function SegmentedDestinationStationDropdown() {
   const startStation = useRouteSearchStore((state) => state.startStation);
   const endStation = useRouteSearchStore((state) => state.endStation);
   const setEndStation = useRouteSearchStore((state) => state.setEndStation);
+  const isSearching = useRouteSearchStore((state) => state.isSearching);
 
   const startIndex = useMemo(() => {
     if (!startStation) return -1;
@@ -67,7 +69,8 @@ export default function SegmentedDestinationStationDropdown() {
       variant="bordered"
       size="sm"
       isVirtualized={false}
-      isDisabled={startIndex < 0 || items.length === 0}
+      defaultFilter={AUTOCOMPLETE_STATION_FILTER}
+      isDisabled={isSearching || startIndex < 0 || items.length === 0}
       maxListboxHeight={AUTOCOMPLETE_MAX_LISTBOX_HEIGHT}
       inputProps={AUTOCOMPLETE_INPUT_PROPS}
       popoverProps={AUTOCOMPLETE_POPOVER_PROPS}

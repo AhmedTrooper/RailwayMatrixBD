@@ -1,9 +1,13 @@
+import { useNavigate } from "react-router-dom";
 import { useApplicationStore } from "@/store/ApplicationStore";
+import { openExternalUrl } from "@/utils/http";
 import { Card, CardBody, CardFooter, CardHeader } from "@heroui/card";
 import { Button } from "@heroui/react";
+import { ArrowLeft, ExternalLink } from "lucide-react";
 import { isEmpty } from "lodash";
 
 export default function UpdatePage() {
+  const navigate = useNavigate();
   const updateMetadata = useApplicationStore((state) => state.updateMetadata);
   const installUpdate = useApplicationStore((state) => state.installUpdate);
   const updateInstalling = useApplicationStore(
@@ -11,13 +15,44 @@ export default function UpdatePage() {
   );
   const updateInstalled = useApplicationStore((state) => state.updateInstalled);
 
-  if (!updateMetadata) return null;
+  if (!updateMetadata) {
+    return (
+      <div className="p-3 sm:p-6 flex justify-center">
+        <Card className="w-full max-w-lg rail-card text-rail-ink">
+          <CardHeader className="flex items-center justify-between gap-2 font-bold text-base border-b border-slate-800/80">
+            <span>Application Update</span>
+            <Button
+              size="sm"
+              variant="bordered"
+              className="border-slate-700 text-rail-ink"
+              startContent={<ArrowLeft size={14} />}
+              onPress={() => navigate("/")}
+            >
+              Back
+            </Button>
+          </CardHeader>
+          <CardBody className="text-sm text-rail-muted">
+            No pending update is currently loaded. You are up to date.
+          </CardBody>
+        </Card>
+      </div>
+    );
+  }
 
   return (
     <div className="p-3 sm:p-6 flex justify-center">
       <Card className="w-full max-w-lg rail-card text-rail-ink">
-        <CardHeader className="font-bold text-base border-b border-slate-800/80">
-          Update v{updateMetadata.version}
+        <CardHeader className="flex items-center justify-between gap-2 font-bold text-base border-b border-slate-800/80">
+          <span>Update v{updateMetadata.version}</span>
+          <Button
+            size="sm"
+            variant="bordered"
+            className="border-slate-700 text-rail-ink"
+            startContent={<ArrowLeft size={14} />}
+            onPress={() => navigate("/")}
+          >
+            Back
+          </Button>
         </CardHeader>
         <CardBody className="gap-3 text-sm text-rail-muted">
           {updateMetadata.author && <p>Author: {updateMetadata.author}</p>}
@@ -58,7 +93,9 @@ export default function UpdatePage() {
         </CardBody>
         <CardFooter className="flex-col gap-2 items-start border-t border-slate-800/80">
           {updateMetadata.notes && (
-            <p className="text-xs text-rail-muted">{updateMetadata.notes}</p>
+            <p className="text-xs text-rail-muted whitespace-pre-wrap">
+              {updateMetadata.notes}
+            </p>
           )}
           <Button
             className="w-full font-semibold rail-btn-gradient"
@@ -71,6 +108,17 @@ export default function UpdatePage() {
               ? "Downloading and installing..."
               : "Download and install"}
           </Button>
+          {updateMetadata.release_url && (
+            <Button
+              size="sm"
+              variant="bordered"
+              className="w-full font-medium border-slate-700 text-rail-muted hover:text-rail-ink"
+              endContent={<ExternalLink size={13} />}
+              onPress={() => void openExternalUrl(updateMetadata.release_url!)}
+            >
+              Open GitHub Releases
+            </Button>
+          )}
         </CardFooter>
       </Card>
     </div>

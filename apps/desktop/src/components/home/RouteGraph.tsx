@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Button } from "@heroui/react";
 import clsx from "clsx";
 import { UserTrainRouteInformationList } from "@/interface/userTrainRouteInformation";
@@ -25,8 +25,8 @@ const SEGMENT_COLORS = [
   { stroke: "#f59e0b", fill: "#2c1e07", text: "#fcd34d" },
 ];
 
-const formatRelativeAge = (timestamp: number): string => {
-  const diffSec = Math.max(0, Math.floor((Date.now() - timestamp) / 1000));
+const formatRelativeAge = (timestamp: number, now: number): string => {
+  const diffSec = Math.max(0, Math.floor((now - timestamp) / 1000));
   if (diffSec < 60) return "just now";
   const diffMin = Math.floor(diffSec / 60);
   if (diffMin < 60) return `${diffMin}m ago`;
@@ -57,6 +57,14 @@ export default function RouteGraph({
   onSelectSegment,
 }: RouteGraphProps) {
   const [showCheckedEdges, setShowCheckedEdges] = useState(false);
+  const [now, setNow] = useState<number>(() => Date.now());
+
+  useEffect(() => {
+    if (result.cacheHits === 0 || result.oldestCacheTimestamp === null) return;
+    setNow(Date.now());
+    const id = window.setInterval(() => setNow(Date.now()), 15_000);
+    return () => window.clearInterval(id);
+  }, [result.cacheHits, result.oldestCacheTimestamp]);
 
   const stops = useMemo(
     () =>
@@ -124,7 +132,7 @@ export default function RouteGraph({
           </span>
           {result.cacheHits > 0 && result.oldestCacheTimestamp !== null && (
             <span className="text-[11px] px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/30 text-amber-200">
-              Cached {formatRelativeAge(result.oldestCacheTimestamp)}
+              Cached {formatRelativeAge(result.oldestCacheTimestamp, now)}
             </span>
           )}
         </div>

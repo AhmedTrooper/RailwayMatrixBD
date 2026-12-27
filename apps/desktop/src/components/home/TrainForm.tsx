@@ -16,6 +16,7 @@ import OnlyTrainSelectionError from "./OnlyTrainSelectionError";
 import ProperJourneyInformationAlert from "./ProperJourneyInformationAlert";
 import { useAuthorizationStore } from "@/store/AuthorizationStore";
 import { useLayoutStore } from "@/store/layoutStore";
+import { isLoadedRouteMatchingSelection } from "@/utils/routeSelection";
 
 export default function TrainForm() {
   const userTrainList = useTrainStore((state) => state.userTrainList);
@@ -48,12 +49,31 @@ export default function TrainForm() {
   );
   const sidebarOpen = useLayoutStore((state) => state.sidebarOpen);
   const userTrainName = useTrainStore((state) => state.userTrainName);
+  const userTrainModel = useTrainStore((state) => state.userTrainModel);
+  const routeList = useTrainStore((state) => state.routeList);
+  const loadedRouteTrainModel = useTrainStore(
+    (state) => state.loadedRouteTrainModel
+  );
+  const loadedRouteTrainName = useTrainStore(
+    (state) => state.loadedRouteTrainName
+  );
+  const loadedRouteDate = useTrainStore((state) => state.loadedRouteDate);
   const fetchUserTrainInformation = useTrainStore(
     (state) => state.fetchUserTrainInformation
   );
   const validateAndFetchTrain = useTrainStore(
     (state) => state.validateAndFetchTrain
   );
+
+  const hasMatchingRoute = isLoadedRouteMatchingSelection({
+    userTrainModel,
+    userTrainName,
+    journeyDate,
+    routeList,
+    loadedRouteTrainModel,
+    loadedRouteTrainName,
+    loadedRouteDate,
+  });
 
   const handleSwapStations = () => {
     const prevOrigin = originStation;
@@ -176,6 +196,20 @@ export default function TrainForm() {
           )}
         </div>
 
+        {userTrainName && journeyDate && !hasMatchingRoute && (
+          <div
+            role="note"
+            data-testid="load-route-required-notice"
+            className="rounded-xl border border-sky-400/35 bg-blue-500/10 px-3 py-2 text-[11px] leading-relaxed text-sky-100"
+          >
+            <span className="font-semibold text-sky-200">Next step:</span> Click{" "}
+            <span className="font-semibold text-white">Load Train Route</span>{" "}
+            to load stops for{" "}
+            <span className="font-semibold text-sky-200">{userTrainName}</span>{" "}
+            before searching tickets.
+          </div>
+        )}
+
         <div className="flex justify-center pt-1.5">
           <Button
             className="w-full sm:w-auto sm:min-w-[220px] h-11 px-6 font-bold rail-btn-gradient"
@@ -199,7 +233,11 @@ export default function TrainForm() {
               }
             }}
           >
-            {isAuthorized ? "Load Train Route" : "Credentials Required"}
+            {!isAuthorized
+              ? "Credentials Required"
+              : hasMatchingRoute
+              ? "Reload Train Route"
+              : "Load Train Route"}
           </Button>
         </div>
       </CardBody>
