@@ -7,6 +7,19 @@ node_modules/
 dist/
 src-tauri/target/
 
+# Mobile signing keys, certificates & env secrets (defense in depth)
+.env
+.env.*
+key.properties
+*.jks
+*.keystore
+*.p12
+*.p8
+*.cer
+*.mobileprovision
+google-services.json
+GoogleService-Info.plist
+
 # OS & logs
 .DS_Store
 *.log
